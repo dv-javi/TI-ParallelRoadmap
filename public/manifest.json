@@ -1,0 +1,17 @@
+{
+  "name": "IT Career Roadmap",
+  "short_name": "IT Roadmap",
+  "description": "Track your journey from Web Developer to Cloud / DevOps Engineer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0c",
+  "theme_color": "#6e5bff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

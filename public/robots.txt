@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /login
+Disallow: /
+
+Sitemap: https://tirroadmap.vercel.app/sitemap.xml

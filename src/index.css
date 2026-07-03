@@ -1,0 +1,183 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* ------------------------------------------------------------------ */
+/* Design tokens — IT Career Roadmap dark system                      */
+/* ------------------------------------------------------------------ */
+@theme {
+  /* Surfaces */
+  --color-ink: #0a0a0c;
+  --color-surface: #131316;
+  --color-surface-raised: #18181c;
+  --color-surface-hover: #1e1e23;
+  --color-border: #232329;
+  --color-border-strong: #2e2e36;
+
+  /* Text */
+  --color-text-primary: #f4f4f5;
+  --color-text-secondary: #b4b4ba;
+  --color-text-muted: #76767f;
+
+  /* Brand / accent */
+  --color-accent: #6e5bff;
+  --color-accent-soft: #6e5bff1a;
+  --color-accent-strong: #8677ff;
+
+  /* Status */
+  --color-success: #34d399;
+  --color-success-soft: #34d39920;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #fbbf2420;
+  --color-danger: #f87171;
+  --color-danger-soft: #f8717120;
+  --color-info: #38bdf8;
+  --color-info-soft: #38bdf820;
+
+  /* Category accents (Learning Tracker badges) */
+  --color-cat-hardware: #fb923c;
+  --color-cat-os: #38bdf8;
+  --color-cat-networking: #818cf8;
+  --color-cat-windows: #a78bfa;
+  --color-cat-virtualization: #2dd4bf;
+  --color-cat-cloud: #60a5fa;
+  --color-cat-security: #f87171;
+  --color-cat-scripting: #34d399;
+  --color-cat-tools: #fbbf24;
+  --color-cat-softskills: #f472b6;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  /* Shadows */
+  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 0 1px rgba(110, 91, 255, 0.4), 0 0 24px -4px rgba(110, 91, 255, 0.5);
+
+  /* Sidebar width (animated) */
+  --width-sidebar: 17rem;
+  --width-sidebar-collapsed: 4.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base layer                                                          */
+/* ------------------------------------------------------------------ */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Ambient grain so flat dark surfaces don't look like a wireframe */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 999px;
+    border: 2px solid var(--color-ink);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a3a44;
+  }
+
+  /* Visible keyboard focus everywhere, no silent a11y regressions */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: color-mix(in oklab, var(--color-surface) 70%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .focus\:not-sr-only:focus {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: inherit;
+    margin: inherit;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+}
