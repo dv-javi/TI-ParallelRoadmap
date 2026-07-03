@@ -1,13 +1,14 @@
 /**
  * Auth context for the IT Career Roadmap.
  *
- * Production auth uses InsForge SSR cookie helpers via Vercel API routes:
- *   - GET  /api/auth/oauth/:provider  — start OAuth (sets first-party cookies)
- *   - GET  /api/auth/callback         — exchange code, set session cookies
- *   - POST /api/auth/refresh          — restore session on cold load
- *   - POST /api/auth/logout           — clear session cookies
+ * Uses InsForge browser SDK auth per official documentation:
+ *   - insforge.auth.signInWithOAuth('google' | 'apple', { redirectTo })
+ *   - insforge.auth.getCurrentUser()  — rehydrates via httpOnly refresh cookie
+ *   - insforge.auth.signOut()
  *
- * Development uses the browser SDK directly against InsForge.
+ * Wrap the app root in <AuthProvider />.
+ * Gate routes with <AuthGuard />.
+ * Read state anywhere with useAuth().
  */
 import {
   createContext,
@@ -19,7 +20,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { insforge, devAuth, getAppOrigin, useServerAuthRoutes } from '@/lib/insforge'
+import { insforge, getOAuthRedirectUrl } from '@/lib/insforge'
 import { PageLoader } from '@/components/shared/PageLoader'
 import type { UserSchema } from '@insforge/sdk'
 
@@ -42,46 +43,21 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-interface SessionRestoreResult {
+/** Transient failures should not immediately clear a valid session. */
+function isAuthFailure(error: { statusCode?: number } | null): boolean {
+  if (!error) return false
+  return error.statusCode === 401 || error.statusCode === 403
+}
+
+async function fetchCurrentUser(): Promise<{
   user: AuthUser | null
-  error: unknown
-}
-
-async function restoreSessionFromServer(): Promise<SessionRestoreResult> {
-  const response = await fetch('/api/auth/refresh', {
-    method: 'POST',
-    credentials: 'include',
-    headers: { Accept: 'application/json' },
-  })
-
-  if (response.status === 401) {
-    return { user: null, error: null }
-  }
-
-  if (!response.ok) {
-    return { user: null, error: new Error(`Session refresh failed (${response.status})`) }
-  }
-
-  const body = (await response.json()) as {
-    accessToken?: string
-    user?: AuthUser | null
-  }
-
-  if (body.accessToken && body.user) {
-    insforge.setAccessToken(body.accessToken)
-    return { user: body.user, error: null }
-  }
-
-  return { user: null, error: null }
-}
-
-async function restoreSession(): Promise<SessionRestoreResult> {
-  if (useServerAuthRoutes) {
-    return restoreSessionFromServer()
-  }
-
+  error: { statusCode?: number } | null
+}> {
   const { data, error } = await insforge.auth.getCurrentUser()
-  return { user: (data?.user as AuthUser | null) ?? null, error }
+  return {
+    user: (data?.user as AuthUser | null) ?? null,
+    error: error ? { statusCode: error.statusCode } : null,
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -96,11 +72,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     const generation = ++hydrateGeneration.current
-    const { user, error } = await restoreSession()
+
+    let { user, error } = await fetchCurrentUser()
+
+    // One immediate retry covers cold-load races (OAuth callback, mobile refresh).
+    if (!user && !isAuthFailure(error)) {
+      ;({ user, error } = await fetchCurrentUser())
+    }
 
     if (generation !== hydrateGeneration.current) return
 
-    if (error || !user) {
+    if (isAuthFailure(error) || !user) {
       setState((prev) => ({
         ...prev,
         user: null,
@@ -131,8 +113,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data } = await insforge.auth.getPublicAuthConfig()
       if (cancelled) return
 
-      const providers = data?.oAuthProviders ?? []
-      setState((prev) => ({ ...prev, oauthProviders: providers }))
+      setState((prev) => ({
+        ...prev,
+        oauthProviders: data?.oAuthProviders ?? [],
+      }))
 
       await refreshUser()
     }
@@ -145,26 +129,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [refreshUser])
 
-  const redirectUrl = `${getAppOrigin()}/auth/callback`
-
-  const startOAuth = useCallback(async (provider: 'google' | 'apple') => {
-    if (useServerAuthRoutes) {
-      window.location.assign(`/api/auth/oauth/${provider}`)
-      return
-    }
-
-    const options =
-      provider === 'google'
-        ? { redirectTo: redirectUrl, additionalParams: { prompt: 'select_account' } }
-        : { redirectTo: redirectUrl }
-
-    const { error } = await devAuth.signInWithOAuth(provider, options)
-    if (error) throw error
-  }, [redirectUrl])
+  const redirectUrl = getOAuthRedirectUrl()
 
   const signInWithGoogle = useCallback(async () => {
-    await startOAuth('google')
-  }, [startOAuth])
+    const { error } = await insforge.auth.signInWithOAuth('google', {
+      redirectTo: redirectUrl,
+      additionalParams: { prompt: 'select_account' },
+    })
+    if (error) throw error
+  }, [redirectUrl])
 
   const signInWithApple = useCallback(async () => {
     if (!state.oauthProviders.includes('apple')) {
@@ -172,21 +145,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         'Apple Sign In is not enabled for this project. Configure it in the InsForge dashboard.'
       )
     }
-    await startOAuth('apple')
-  }, [startOAuth, state.oauthProviders])
+    const { error } = await insforge.auth.signInWithOAuth('apple', {
+      redirectTo: redirectUrl,
+    })
+    if (error) throw error
+  }, [redirectUrl, state.oauthProviders])
 
   const signOut = useCallback(async () => {
-    if (useServerAuthRoutes) {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { Accept: 'application/json' },
-      })
-    } else {
-      await devAuth.signOut()
-    }
-
-    insforge.setAccessToken(null)
+    await insforge.auth.signOut()
     setState((prev) => ({
       ...prev,
       user: null,

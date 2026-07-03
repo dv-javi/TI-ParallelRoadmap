@@ -1,35 +1,47 @@
 /**
- * Legacy OAuth callback route for local development.
+ * /auth/callback
  *
- * Production OAuth completes on `/api/auth/callback` (server route) which sets
- * first-party session cookies before redirecting to `/`.
+ * InsForge PKCE OAuth flow:
+ *   1. User clicks "Sign in with Google/Apple" → browser goes to provider
+ *   2. Provider redirects to InsForge backend
+ *   3. InsForge backend redirects here with `?insforge_code=…`
+ *   4. The InsForge SDK detects insforge_code on initialization and exchanges
+ *      it for session tokens automatically (detectOAuthCallback: true, the default)
+ *   5. We call refreshUser() to pick up the new session and then navigate home
  */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
-import { useServerAuthRoutes } from '@/lib/insforge'
 import { Terminal } from 'lucide-react'
 
 export function AuthCallback() {
   const { refreshUser } = useAuth()
   const navigate = useNavigate()
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (useServerAuthRoutes) {
-      navigate('/', { replace: true })
-      return
-    }
-
     let cancelled = false
 
-    refreshUser().then(() => {
-      if (!cancelled) navigate('/', { replace: true })
-    })
+    async function completeSignIn() {
+      try {
+        await refreshUser()
+        if (!cancelled) navigate('/', { replace: true })
+      } catch {
+        if (!cancelled) {
+          setError('Sign-in could not be completed. Please try again.')
+          navigate('/login?error=exchange_failed', { replace: true })
+        }
+      }
+    }
+
+    void completeSignIn()
 
     return () => {
       cancelled = true
     }
   }, [refreshUser, navigate])
+
+  if (error) return null
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-ink">
