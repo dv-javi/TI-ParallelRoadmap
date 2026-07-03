@@ -1,37 +1,35 @@
 /**
  * Auth context for the IT Career Roadmap.
  *
- * Uses InsForge auth per the official SDK:
- *   - insforge.auth.signInWithOAuth('google' | 'apple', { redirectTo })
- *   - insforge.auth.getCurrentUser()
- *   - insforge.auth.signOut()
+ * Production auth uses InsForge SSR cookie helpers via Vercel API routes:
+ *   - GET  /api/auth/oauth/:provider  — start OAuth (sets first-party cookies)
+ *   - GET  /api/auth/callback         — exchange code, set session cookies
+ *   - POST /api/auth/refresh          — restore session on cold load
+ *   - POST /api/auth/logout           — clear session cookies
  *
- * Wrap the app root in <AuthProvider />.
- * Gate routes with <AuthGuard />.
- * Read state anywhere with useAuth().
+ * Development uses the browser SDK directly against InsForge.
  */
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { insforge } from '@/lib/insforge'
+import { insforge, devAuth, getAppOrigin, useServerAuthRoutes } from '@/lib/insforge'
 import { PageLoader } from '@/components/shared/PageLoader'
 import type { UserSchema } from '@insforge/sdk'
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-// Use UserSchema directly with a type assertion at usage sites
 type AuthUser = UserSchema
 
 interface AuthState {
   user: AuthUser | null
   isLoading: boolean
   isAuthenticated: boolean
+  oauthProviders: string[]
 }
 
 interface AuthContextValue extends AuthState {
@@ -39,76 +37,184 @@ interface AuthContextValue extends AuthState {
   signInWithApple: () => Promise<void>
   signOut: () => Promise<void>
   refreshUser: () => Promise<void>
+  isProviderEnabled: (provider: string) => boolean
 }
-
-// ─── Context ──────────────────────────────────────────────────────────────────
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-// ─── Provider ─────────────────────────────────────────────────────────────────
+interface SessionRestoreResult {
+  user: AuthUser | null
+  error: unknown
+}
+
+async function restoreSessionFromServer(): Promise<SessionRestoreResult> {
+  const response = await fetch('/api/auth/refresh', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+
+  if (response.status === 401) {
+    return { user: null, error: null }
+  }
+
+  if (!response.ok) {
+    return { user: null, error: new Error(`Session refresh failed (${response.status})`) }
+  }
+
+  const body = (await response.json()) as {
+    accessToken?: string
+    user?: AuthUser | null
+  }
+
+  if (body.accessToken && body.user) {
+    insforge.setAccessToken(body.accessToken)
+    return { user: body.user, error: null }
+  }
+
+  return { user: null, error: null }
+}
+
+async function restoreSession(): Promise<SessionRestoreResult> {
+  if (useServerAuthRoutes) {
+    return restoreSessionFromServer()
+  }
+
+  const { data, error } = await insforge.auth.getCurrentUser()
+  return { user: (data?.user as AuthUser | null) ?? null, error }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({
     user: null,
     isLoading: true,
     isAuthenticated: false,
+    oauthProviders: [],
   })
 
-  /** Fetch the current user from InsForge and update state. */
+  const hydrateGeneration = useRef(0)
+
   const refreshUser = useCallback(async () => {
-    const { data, error } = await insforge.auth.getCurrentUser()
-    if (error || !data?.user) {
-      setState({ user: null, isLoading: false, isAuthenticated: false })
+    const generation = ++hydrateGeneration.current
+    const { user, error } = await restoreSession()
+
+    if (generation !== hydrateGeneration.current) return
+
+    if (error || !user) {
+      setState((prev) => ({
+        ...prev,
+        user: null,
+        isLoading: false,
+        isAuthenticated: false,
+      }))
       return
     }
-    const user = data.user as AuthUser
-    setState({ user, isLoading: false, isAuthenticated: true })
 
-    // Ensure the user profile row exists in the database (idempotent upsert).
+    setState((prev) => ({
+      ...prev,
+      user,
+      isLoading: false,
+      isAuthenticated: true,
+    }))
+
     await insforge.database.rpc('upsert_user_profile', {
-      p_user_id:    user.id,
-      p_name:       user.profile?.name ?? null,
+      p_user_id: user.id,
+      p_name: user.profile?.name ?? null,
       p_avatar_url: user.profile?.avatar_url ?? null,
     })
   }, [])
 
-  // On mount: restore session from the httpOnly refresh cookie.
   useEffect(() => {
-    refreshUser()
+    let cancelled = false
+
+    async function bootstrap() {
+      const { data } = await insforge.auth.getPublicAuthConfig()
+      if (cancelled) return
+
+      const providers = data?.oAuthProviders ?? []
+      setState((prev) => ({ ...prev, oauthProviders: providers }))
+
+      await refreshUser()
+    }
+
+    void bootstrap()
+
+    return () => {
+      cancelled = true
+      hydrateGeneration.current += 1
+    }
   }, [refreshUser])
 
-  const redirectUrl = `${import.meta.env.VITE_APP_URL ?? window.location.origin}/auth/callback`
+  const redirectUrl = `${getAppOrigin()}/auth/callback`
+
+  const startOAuth = useCallback(async (provider: 'google' | 'apple') => {
+    if (useServerAuthRoutes) {
+      window.location.assign(`/api/auth/oauth/${provider}`)
+      return
+    }
+
+    const options =
+      provider === 'google'
+        ? { redirectTo: redirectUrl, additionalParams: { prompt: 'select_account' } }
+        : { redirectTo: redirectUrl }
+
+    const { error } = await devAuth.signInWithOAuth(provider, options)
+    if (error) throw error
+  }, [redirectUrl])
 
   const signInWithGoogle = useCallback(async () => {
-    await insforge.auth.signInWithOAuth('google', {
-      redirectTo: redirectUrl,
-      additionalParams: { prompt: 'select_account' },
-    })
-    // Browser redirects to Google — execution stops here.
-  }, [redirectUrl])
+    await startOAuth('google')
+  }, [startOAuth])
 
   const signInWithApple = useCallback(async () => {
-    await insforge.auth.signInWithOAuth('apple', {
-      redirectTo: redirectUrl,
-    })
-    // Browser redirects to Apple — execution stops here.
-  }, [redirectUrl])
+    if (!state.oauthProviders.includes('apple')) {
+      throw new Error(
+        'Apple Sign In is not enabled for this project. Configure it in the InsForge dashboard.'
+      )
+    }
+    await startOAuth('apple')
+  }, [startOAuth, state.oauthProviders])
 
   const signOut = useCallback(async () => {
-    await insforge.auth.signOut()
-    setState({ user: null, isLoading: false, isAuthenticated: false })
+    if (useServerAuthRoutes) {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { Accept: 'application/json' },
+      })
+    } else {
+      await devAuth.signOut()
+    }
+
+    insforge.setAccessToken(null)
+    setState((prev) => ({
+      ...prev,
+      user: null,
+      isLoading: false,
+      isAuthenticated: false,
+    }))
   }, [])
+
+  const isProviderEnabled = useCallback(
+    (provider: string) => state.oauthProviders.includes(provider),
+    [state.oauthProviders]
+  )
 
   return (
     <AuthContext.Provider
-      value={{ ...state, signInWithGoogle, signInWithApple, signOut, refreshUser }}
+      value={{
+        ...state,
+        signInWithGoogle,
+        signInWithApple,
+        signOut,
+        refreshUser,
+        isProviderEnabled,
+      }}
     >
       {children}
     </AuthContext.Provider>
   )
 }
-
-// ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext)
@@ -116,12 +222,6 @@ export function useAuth(): AuthContextValue {
   return ctx
 }
 
-// ─── Route guard ──────────────────────────────────────────────────────────────
-
-/**
- * Wrap any route tree in <AuthGuard> to redirect unauthenticated users to /login.
- * While the session is still loading it renders nothing (avoids flash of login page).
- */
 export function AuthGuard({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
@@ -138,9 +238,6 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-/**
- * Redirect already-authenticated users away from the login page.
- */
 export function GuestGuard({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()

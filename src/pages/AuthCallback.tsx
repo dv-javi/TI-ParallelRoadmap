@@ -1,17 +1,13 @@
 /**
- * /auth/callback
+ * Legacy OAuth callback route for local development.
  *
- * InsForge PKCE OAuth flow:
- *   1. User clicks "Sign in with Google" → browser goes to Google
- *   2. Google redirects to InsForge backend
- *   3. InsForge backend redirects here with `?insforge_code=…`
- *   4. The InsForge SDK detects insforge_code on initialization and exchanges
- *      it for session tokens automatically (detectOAuthCallback: true, the default)
- *   5. We call refreshUser() to pick up the new session and then navigate home
+ * Production OAuth completes on `/api/auth/callback` (server route) which sets
+ * first-party session cookies before redirecting to `/`.
  */
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
+import { useServerAuthRoutes } from '@/lib/insforge'
 import { Terminal } from 'lucide-react'
 
 export function AuthCallback() {
@@ -19,11 +15,20 @@ export function AuthCallback() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    // The SDK has already exchanged the code for tokens via the httpOnly cookie.
-    // refreshUser() will pick up the new session and update auth context.
-    refreshUser().then(() => {
+    if (useServerAuthRoutes) {
       navigate('/', { replace: true })
+      return
+    }
+
+    let cancelled = false
+
+    refreshUser().then(() => {
+      if (!cancelled) navigate('/', { replace: true })
     })
+
+    return () => {
+      cancelled = true
+    }
   }, [refreshUser, navigate])
 
   return (
