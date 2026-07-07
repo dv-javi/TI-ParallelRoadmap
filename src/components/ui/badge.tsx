@@ -8,7 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-surface-raised text-text-secondary border-border',
-        success: 'bg-success-soft text-success border-success/30',
+        success: 'bg-success-soft text-success border-success/40',
         warning: 'bg-warning-soft text-warning border-warning/30',
         danger: 'bg-danger-soft text-danger border-danger/30',
         info: 'bg-info-soft text-info border-info/30',

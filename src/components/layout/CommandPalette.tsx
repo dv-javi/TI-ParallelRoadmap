@@ -43,8 +43,8 @@ export function CommandPalette() {
       onOpenChange={setOpen}
       label="Global command palette"
       shouldFilter
-      overlayClassName="fixed inset-0 z-[99] bg-black/60 backdrop-blur-sm"
-      contentClassName="fixed left-1/2 top-[18%] z-[100] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border border-border-strong bg-surface-raised shadow-card"
+      overlayClassName="fixed inset-0 z-[99] bg-ink/75 backdrop-blur-sm"
+      contentClassName="fixed left-1/2 top-[18%] z-[100] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border border-border-strong glass-card bg-surface-raised shadow-card"
       className="flex flex-col"
     >
         <div className="flex items-center border-b border-border px-3">

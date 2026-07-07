@@ -1,6 +1,6 @@
 [auth]
 allowed_redirect_urls = [
-  "https://ti-parallel-roadmap.vercel.app/auth/callback",
+  "https://ti-parallel-roadmap.vercel.app/api/auth/callback",
   "http://localhost:5173/auth/callback",
 ]
 require_email_verification = true

@@ -58,8 +58,7 @@ export function StatCard({
               initial={{ width: 0 }}
               animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
               transition={{ duration: 0.6, delay: delay + 0.1, ease: 'easeOut' }}
-              className={cn('h-full rounded-full')}
-              style={{ backgroundColor: accentVar }}
+              className={cn('h-full rounded-full bg-gradient-progress')}
             />
           </div>
         )}

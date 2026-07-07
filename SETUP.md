@@ -27,9 +27,13 @@ Apply the project auth config (includes production callback URL):
 npx @insforge/cli config apply
 ```
 
-OAuth callback URL (browser SDK):
+OAuth callback URL (production server route):
 
-`https://<your-app-domain>/auth/callback`
+`https://<your-app-domain>/api/auth/callback`
+
+Local development callback (browser SDK):
+
+`http://localhost:5173/auth/callback`
 
 ## 5. Configure OAuth providers in InsForge Dashboard
 - Authentication → Providers → Enable **Google** and **Apple**
@@ -47,9 +51,15 @@ Every stat starts at zero and updates in real time as you make progress.
 
 ## Authentication architecture
 
-This Vite SPA uses the **official InsForge browser SDK** (`createClient` from `@insforge/sdk`):
+Production auth uses InsForge's **SSR cookie pattern** so sessions survive mobile browser refresh:
 
-- OAuth starts with `insforge.auth.signInWithOAuth()`
-- OAuth completes on `/auth/callback` (SDK auto-detects `insforge_code`)
-- Sessions rehydrate on refresh via `insforge.auth.getCurrentUser()` and the httpOnly refresh cookie
-- No custom Vercel serverless auth routes are required
+| Route | Purpose |
+|-------|---------|
+| `GET /api/auth/oauth/:provider` | Start OAuth |
+| `GET /api/auth/callback` | Complete OAuth, set first-party cookies |
+| `POST /api/auth/refresh` | Restore session after refresh |
+| `POST /api/auth/logout` | Clear session |
+
+The browser client (`createBrowserClient`) reads the access-token cookie and refreshes through the same-origin `/api/auth/refresh` route. This avoids mobile Safari blocking InsForge's cross-origin refresh cookie.
+
+Local development uses the direct browser SDK (`createClient`) with `/auth/callback`.

@@ -15,7 +15,7 @@ export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
       {...props}
     >
       <ProgressPrimitive.Indicator
-        className={cn('h-full rounded-full bg-accent transition-transform duration-500 ease-out', indicatorClassName)}
+        className={cn('h-full rounded-full bg-gradient-progress transition-transform duration-300 ease-out', indicatorClassName)}
         style={{ transform: `translateX(-${100 - Math.min(100, Math.max(0, value))}%)` }}
       />
     </ProgressPrimitive.Root>

@@ -1,37 +1,31 @@
 /**
- * /auth/callback
+ * /auth/callback — used in local development only.
  *
- * InsForge PKCE OAuth flow:
- *   1. User clicks "Sign in with Google/Apple" → browser goes to provider
- *   2. Provider redirects to InsForge backend
- *   3. InsForge backend redirects here with `?insforge_code=…`
- *   4. The InsForge SDK detects insforge_code on initialization and exchanges
- *      it for session tokens automatically (detectOAuthCallback: true, the default)
- *   5. We call refreshUser() to pick up the new session and then navigate home
+ * Production OAuth completes on `/api/auth/callback`, which sets first-party
+ * session cookies before redirecting to `/`.
  */
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
+import { useServerAuthRoutes } from '@/lib/insforge'
 import { Terminal } from 'lucide-react'
 
 export function AuthCallback() {
-  const { refreshUser } = useAuth()
+  const { refreshUser, isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (useServerAuthRoutes) {
+      navigate('/', { replace: true })
+      return
+    }
+
     let cancelled = false
 
     async function completeSignIn() {
-      try {
-        await refreshUser()
-        if (!cancelled) navigate('/', { replace: true })
-      } catch {
-        if (!cancelled) {
-          setError('Sign-in could not be completed. Please try again.')
-          navigate('/login?error=exchange_failed', { replace: true })
-        }
-      }
+      await refreshUser()
+      if (cancelled) return
+      navigate('/', { replace: true })
     }
 
     void completeSignIn()
@@ -41,7 +35,11 @@ export function AuthCallback() {
     }
   }, [refreshUser, navigate])
 
-  if (error) return null
+  useEffect(() => {
+    if (!useServerAuthRoutes && !isLoading && !isAuthenticated) {
+      navigate('/login?error=exchange_failed', { replace: true })
+    }
+  }, [isLoading, isAuthenticated, navigate])
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-ink">

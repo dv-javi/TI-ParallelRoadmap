@@ -48,8 +48,13 @@ export function LearningProgressChart({ data }: { data: LearningProgressPoint[] 
       <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
         <defs>
           <linearGradient id="progressFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.35} />
+            <stop offset="0%" stopColor="var(--color-accent-hover)" stopOpacity={0.4} />
             <stop offset="100%" stopColor="var(--color-accent)" stopOpacity={0} />
+          </linearGradient>
+          <linearGradient id="progressStroke" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--color-accent-secondary)" />
+            <stop offset="50%" stopColor="var(--color-accent)" />
+            <stop offset="100%" stopColor="var(--color-accent-hover)" />
           </linearGradient>
         </defs>
         <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
@@ -62,7 +67,7 @@ export function LearningProgressChart({ data }: { data: LearningProgressPoint[] 
         <Area
           type="monotone"
           dataKey="cumulative"
-          stroke="var(--color-accent)"
+          stroke="url(#progressStroke)"
           strokeWidth={2}
           fill="url(#progressFill)"
         />
@@ -75,6 +80,12 @@ export function HoursPerWeekChart({ data }: { data: WeekPoint[] }) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+        <defs>
+          <linearGradient id="hoursBarFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-accent-hover)" />
+            <stop offset="100%" stopColor="var(--color-accent-secondary)" />
+          </linearGradient>
+        </defs>
         <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="week" tick={axisStyle} axisLine={false} tickLine={false} tickFormatter={(w) => `W${w}`} />
         <YAxis tick={axisStyle} axisLine={false} tickLine={false} allowDecimals={false} />
@@ -82,7 +93,7 @@ export function HoursPerWeekChart({ data }: { data: WeekPoint[] }) {
           content={<ChartTooltip formatter={(v) => `${v}h studied`} />}
           cursor={{ fill: 'var(--color-surface-hover)' }}
         />
-        <Bar dataKey="hours" fill="var(--color-accent)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="hours" fill="url(#hoursBarFill)" radius={[4, 4, 0, 0]} maxBarSize={28} />
       </BarChart>
     </ResponsiveContainer>
   )

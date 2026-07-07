@@ -20,7 +20,7 @@ export function Select({
       <SelectPrimitive.Trigger
         className={cn(
           'flex h-9 items-center justify-between gap-2 rounded-lg border border-border bg-surface-raised px-3 text-sm text-text-secondary',
-          'transition-colors hover:border-border-strong hover:text-text-primary focus:outline-none focus:border-accent',
+          'transition-all duration-200 ease-out hover:border-border-strong hover:text-text-primary focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25',
           'disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-text-muted',
           className
         )}
@@ -32,7 +32,7 @@ export function Select({
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
-          className="z-50 min-w-[8rem] overflow-hidden rounded-xl border border-border-strong bg-surface-raised shadow-card animate-in fade-in-0 zoom-in-95"
+          className="z-50 min-w-[8rem] overflow-hidden rounded-xl border border-border-strong glass-card bg-surface-raised shadow-card animate-in fade-in-0 zoom-in-95"
           position="popper"
           sideOffset={4}
         >

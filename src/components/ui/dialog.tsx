@@ -9,7 +9,7 @@ export const DialogClose = DialogPrimitive.Close
 export function DialogOverlay({ className, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
-      className={cn('fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-in fade-in-0', className)}
+      className={cn('fixed inset-0 z-50 bg-ink/75 backdrop-blur-sm animate-in fade-in-0', className)}
       {...props}
     />
   )
@@ -31,7 +31,7 @@ export function DialogContent({
       <DialogPrimitive.Content
         className={cn(
           'fixed left-1/2 top-1/2 z-50 w-full max-w-xl -translate-x-1/2 -translate-y-1/2',
-          'rounded-xl border border-border-strong bg-surface shadow-card',
+          'rounded-xl border border-border-strong glass-card bg-surface-raised shadow-card',
           'animate-in fade-in-0 zoom-in-95 slide-in-from-top-2',
           className
         )}

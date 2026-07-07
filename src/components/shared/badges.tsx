@@ -36,16 +36,23 @@ const DIFFICULTY_DOTS: Record<Difficulty, number> = {
   advanced: 3,
 }
 
+const DIFFICULTY_COLOR: Record<Difficulty, string> = {
+  beginner: 'var(--color-diff-easy)',
+  intermediate: 'var(--color-diff-medium)',
+  advanced: 'var(--color-diff-hard)',
+}
+
 export function DifficultyBadge({ difficulty }: { difficulty: Difficulty }) {
   const filled = DIFFICULTY_DOTS[difficulty]
+  const color = DIFFICULTY_COLOR[difficulty]
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-text-secondary" title={DIFFICULTY_LABEL[difficulty]}>
+    <span className="inline-flex items-center gap-1.5 text-xs" style={{ color }} title={DIFFICULTY_LABEL[difficulty]}>
       <span className="flex gap-0.5">
         {[1, 2, 3].map((i) => (
           <span
             key={i}
             className="h-1.5 w-1.5 rounded-full"
-            style={{ backgroundColor: i <= filled ? 'var(--color-warning)' : 'var(--color-border-strong)' }}
+            style={{ backgroundColor: i <= filled ? color : 'var(--color-border-strong)' }}
           />
         ))}
       </span>

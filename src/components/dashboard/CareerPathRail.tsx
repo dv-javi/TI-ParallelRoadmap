@@ -18,7 +18,7 @@ export function CareerPathRail({ activeStageIndex, overallProgress }: CareerPath
   )
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
+    <div className="rounded-xl border border-border glass-card bg-surface p-6 shadow-card transition-all duration-200 ease-out hover:border-border-strong hover:shadow-card-hover">
       <div className="mb-7 flex items-center justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
@@ -38,7 +38,7 @@ export function CareerPathRail({ activeStageIndex, overallProgress }: CareerPath
         <div className="absolute left-2 right-2 top-[15px] h-[3px] rounded-full bg-surface-raised" />
         {/* Fill */}
         <motion.div
-          className="absolute left-2 top-[15px] h-[3px] rounded-full bg-gradient-to-r from-accent to-accent-strong"
+          className="absolute left-2 top-[15px] h-[3px] rounded-full bg-gradient-progress"
           initial={{ width: 0 }}
           animate={{ width: `calc(${fillPercent}% - 1rem * ${fillPercent / 100})` }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
@@ -57,7 +57,7 @@ export function CareerPathRail({ activeStageIndex, overallProgress }: CareerPath
                   className={cn(
                     'flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-semibold',
                     isDone && 'border-success bg-success text-ink',
-                    isActive && 'border-accent bg-accent text-white shadow-glow',
+                    isActive && 'border-accent-hover bg-gradient-accent text-white shadow-glow',
                     !isDone && !isActive && 'border-border-strong bg-surface-raised text-text-muted'
                   )}
                 >
@@ -65,7 +65,7 @@ export function CareerPathRail({ activeStageIndex, overallProgress }: CareerPath
                 </motion.div>
                 {isActive && (
                   <motion.span
-                    className="absolute -bottom-1 h-2 w-2 rounded-full bg-accent"
+                    className="absolute -bottom-1 h-2 w-2 rounded-full bg-accent-hover shadow-[0_0_6px_rgba(161,18,47,0.7)]"
                     animate={{ opacity: [1, 0.3, 1] }}
                     transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ top: 28 }}

@@ -3,15 +3,17 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-150 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98]',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-200 ease-out focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98]',
   {
     variants: {
       variant: {
-        default: 'bg-accent text-white hover:bg-accent-strong shadow-glow',
+        default:
+          'bg-gradient-accent text-white shadow-glow hover:bg-gradient-accent-hover hover:shadow-glow-hover hover:scale-[1.02]',
         secondary:
-          'bg-surface-raised text-text-primary border border-border hover:bg-surface-hover hover:border-border-strong',
-        ghost: 'text-text-secondary hover:text-text-primary hover:bg-surface-hover',
-        outline: 'border border-border text-text-primary hover:bg-surface-hover',
+          'glass border border-border text-text-primary hover:border-border-strong hover:bg-surface-hover/80',
+        ghost:
+          'text-text-secondary hover:text-text-primary hover:bg-white/[0.04]',
+        outline: 'border border-border text-text-primary hover:bg-white/[0.04] hover:border-border-strong',
         destructive: 'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25',
       },
       size: {

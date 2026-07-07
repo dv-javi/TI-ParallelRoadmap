@@ -58,7 +58,7 @@ export function Profile() {
       <Card className="p-6">
         <div className="flex flex-wrap items-center gap-5">
           <div className="relative">
-            <Avatar className="h-20 w-20">
+            <Avatar className="h-20 w-20 avatar-glow">
               <AvatarImage src={(user?.profile?.avatar_url as string | undefined)} />
               <AvatarFallback className="text-xl">{initials}</AvatarFallback>
             </Avatar>

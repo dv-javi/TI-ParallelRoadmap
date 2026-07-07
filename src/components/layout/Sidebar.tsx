@@ -24,7 +24,7 @@ export function Sidebar() {
     <motion.aside
       aria-label="Main navigation"
       className={cn(
-        'fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col border-r border-border bg-surface transition-[width,transform] duration-300 ease-out',
+        'fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col border-r border-border glass transition-[width,transform] duration-300 ease-out',
         collapsed ? 'md:w-[72px]' : 'md:w-[272px]',
         mobileNavOpen ? 'max-md:translate-x-0' : 'max-md:-translate-x-full',
         'md:translate-x-0'
@@ -58,10 +58,10 @@ export function Sidebar() {
               onClick={closeMobileNav}
               className={({ isActive }) =>
                 cn(
-                  'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ease-out',
                   isActive
-                    ? 'bg-accent-soft text-text-primary'
-                    : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'
+                    ? 'bg-accent-soft text-text-primary shadow-glow'
+                    : 'text-text-secondary hover:bg-accent/[0.06] hover:text-text-primary'
                 )
               }
             >
@@ -70,7 +70,7 @@ export function Sidebar() {
                   {isActive && (
                     <motion.span
                       layoutId="sidebar-active-pill"
-                      className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-accent"
+                      className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-accent-hover shadow-[0_0_8px_rgba(161,18,47,0.6)]"
                       transition={{ type: 'spring', stiffness: 400, damping: 35 }}
                     />
                   )}
@@ -116,7 +116,7 @@ export function Sidebar() {
               aria-label={`Level ${level} progress`}
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-accent to-accent-strong transition-all duration-500"
+                className="h-full rounded-full bg-gradient-progress transition-all duration-300 ease-out"
                 style={{ width: `${Math.min(100, (xpIntoLevel / xpForNextLevel) * 100)}%` }}
               />
             </div>

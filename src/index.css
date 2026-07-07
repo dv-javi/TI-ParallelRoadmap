@@ -3,48 +3,55 @@
 @import 'tw-animate-css';
 
 /* ------------------------------------------------------------------ */
-/* Design tokens — IT Career Roadmap dark system                      */
+/* Design tokens — Dark Vampire theme                                   */
 /* ------------------------------------------------------------------ */
 @theme {
   /* Surfaces */
-  --color-ink: #0a0a0c;
-  --color-surface: #131316;
-  --color-surface-raised: #18181c;
+  --color-ink: #09090b;
+  --color-surface: #111113;
+  --color-surface-raised: #17171b;
   --color-surface-hover: #1e1e23;
-  --color-border: #232329;
-  --color-border-strong: #2e2e36;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
 
   /* Text */
-  --color-text-primary: #f4f4f5;
-  --color-text-secondary: #b4b4ba;
-  --color-text-muted: #76767f;
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #b0b0b8;
+  --color-text-muted: #7b7b84;
 
-  /* Brand / accent */
-  --color-accent: #6e5bff;
-  --color-accent-soft: #6e5bff1a;
-  --color-accent-strong: #8677ff;
+  /* Brand / accent — crimson vampire palette */
+  --color-accent: #8b0000;
+  --color-accent-secondary: #6b001b;
+  --color-accent-hover: #a1122f;
+  --color-accent-soft: #8b00001f;
+  --color-accent-strong: #a1122f;
 
   /* Status */
-  --color-success: #34d399;
-  --color-success-soft: #34d39920;
-  --color-warning: #fbbf24;
-  --color-warning-soft: #fbbf2420;
-  --color-danger: #f87171;
-  --color-danger-soft: #f8717120;
-  --color-info: #38bdf8;
-  --color-info-soft: #38bdf820;
+  --color-success: #15803d;
+  --color-success-soft: #15803d24;
+  --color-warning: #ca8a04;
+  --color-warning-soft: #ca8a0424;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #b91c1c24;
+  --color-info: #2563eb;
+  --color-info-soft: #2563eb24;
+
+  /* Difficulty badges */
+  --color-diff-easy: #15803d;
+  --color-diff-medium: #ca8a04;
+  --color-diff-hard: #8b0000;
 
   /* Category accents (Learning Tracker badges) */
-  --color-cat-hardware: #fb923c;
-  --color-cat-os: #38bdf8;
-  --color-cat-networking: #818cf8;
-  --color-cat-windows: #a78bfa;
-  --color-cat-virtualization: #2dd4bf;
-  --color-cat-cloud: #60a5fa;
-  --color-cat-security: #f87171;
-  --color-cat-scripting: #34d399;
-  --color-cat-tools: #fbbf24;
-  --color-cat-softskills: #f472b6;
+  --color-cat-hardware: #d97706;
+  --color-cat-os: #2563eb;
+  --color-cat-networking: #6366f1;
+  --color-cat-windows: #7c3aed;
+  --color-cat-virtualization: #0d9488;
+  --color-cat-cloud: #0284c7;
+  --color-cat-security: #b91c1c;
+  --color-cat-scripting: #15803d;
+  --color-cat-tools: #ca8a04;
+  --color-cat-softskills: #be185d;
 
   /* Typography */
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
@@ -58,8 +65,25 @@
   --radius-xl: 1.25rem;
 
   /* Shadows */
-  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -8px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 0 1px rgba(110, 91, 255, 0.4), 0 0 24px -4px rgba(110, 91, 255, 0.5);
+  --shadow-card:
+    0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+    0 4px 16px -4px rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover:
+    0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
+    0 12px 32px -8px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-glow:
+    0 0 0 1px rgba(139, 0, 0, 0.45),
+    0 0 20px -4px rgba(139, 0, 0, 0.35);
+  --shadow-glow-strong:
+    0 0 0 1px rgba(161, 18, 47, 0.5),
+    0 0 28px -2px rgba(139, 0, 0, 0.45);
+
+  /* Gradients */
+  --gradient-accent: linear-gradient(135deg, #8b0000 0%, #6b001b 100%);
+  --gradient-accent-hover: linear-gradient(135deg, #a1122f 0%, #8b0000 100%);
+  --gradient-progress: linear-gradient(90deg, #6b001b 0%, #8b0000 50%, #a1122f 100%);
 
   /* Sidebar width (animated) */
   --width-sidebar: 17rem;
@@ -95,6 +119,11 @@
     letter-spacing: -0.01em;
   }
 
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 40%, transparent);
+    color: var(--color-text-primary);
+  }
+
   /* Ambient grain so flat dark surfaces don't look like a wireframe */
   body::before {
     content: '';
@@ -102,7 +131,7 @@
     inset: 0;
     z-index: 9999;
     pointer-events: none;
-    opacity: 0.025;
+    opacity: 0.022;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -115,17 +144,17 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--color-border-strong);
+    background: rgba(255, 255, 255, 0.1);
     border-radius: 999px;
     border: 2px solid var(--color-ink);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a3a44;
+    background: rgba(255, 255, 255, 0.16);
   }
 
   /* Visible keyboard focus everywhere, no silent a11y regressions */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-accent-hover);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -143,9 +172,38 @@
 
 @layer utilities {
   .glass {
-    background: color-mix(in oklab, var(--color-surface) 70%, transparent);
+    background: color-mix(in oklab, var(--color-surface) 72%, transparent);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .glass-card {
+    background: color-mix(in oklab, var(--color-surface-raised) 85%, transparent);
+    backdrop-filter: blur(12px) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+  }
+
+  .bg-gradient-accent {
+    background: var(--gradient-accent);
+  }
+
+  .bg-gradient-accent-hover {
+    background: var(--gradient-accent-hover);
+  }
+
+  .bg-gradient-progress {
+    background: var(--gradient-progress);
+  }
+
+  .shadow-glow-hover {
+    box-shadow: var(--shadow-glow-strong);
+  }
+
+  .avatar-glow {
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      0 0 0 4px color-mix(in oklab, var(--color-accent) 35%, transparent),
+      0 0 24px -4px rgba(139, 0, 0, 0.4);
   }
 
   .text-balance {
