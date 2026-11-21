@@ -1,30 +1,30 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
 /* ------------------------------------------------------------------ */
-/* Design tokens — Dark Vampire theme                                   */
+/* Design tokens — black graphite theme                                  */
 /* ------------------------------------------------------------------ */
 @theme {
   /* Surfaces */
-  --color-ink: #09090b;
-  --color-surface: #111113;
-  --color-surface-raised: #17171b;
-  --color-surface-hover: #1e1e23;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-ink: #000000;
+  --color-surface: #080808;
+  --color-surface-raised: #0d0d0d;
+  --color-surface-hover: #141414;
+  --color-border: #242424;
+  --color-border-strong: #383838;
 
   /* Text */
-  --color-text-primary: #f5f5f5;
-  --color-text-secondary: #b0b0b8;
-  --color-text-muted: #7b7b84;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #71717a;
 
   /* Brand / accent — crimson vampire palette */
-  --color-accent: #8b0000;
-  --color-accent-secondary: #6b001b;
-  --color-accent-hover: #a1122f;
-  --color-accent-soft: #8b00001f;
-  --color-accent-strong: #a1122f;
+  --color-accent: var(--user-accent, #ffffff);
+  --color-accent-secondary: color-mix(in srgb, var(--color-accent) 78%, black);
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 84%, white);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --color-accent-strong: var(--color-accent-hover);
+  --color-on-accent: var(--user-on-accent, #000000);
 
   /* Status */
   --color-success: #15803d;
@@ -54,9 +54,9 @@
   --color-cat-softskills: #be185d;
 
   /* Typography */
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Avenir Next', Avenir, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Radius */
   --radius-sm: 0.5rem;
@@ -74,16 +74,16 @@
     0 12px 32px -8px rgba(0, 0, 0, 0.65),
     0 0 0 1px rgba(255, 255, 255, 0.04);
   --shadow-glow:
-    0 0 0 1px rgba(139, 0, 0, 0.45),
-    0 0 20px -4px rgba(139, 0, 0, 0.35);
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent),
+    0 0 20px -4px color-mix(in srgb, var(--color-accent) 35%, transparent);
   --shadow-glow-strong:
-    0 0 0 1px rgba(161, 18, 47, 0.5),
-    0 0 28px -2px rgba(139, 0, 0, 0.45);
+    0 0 0 1px color-mix(in srgb, var(--color-accent-hover) 50%, transparent),
+    0 0 28px -2px color-mix(in srgb, var(--color-accent) 45%, transparent);
 
   /* Gradients */
-  --gradient-accent: linear-gradient(135deg, #8b0000 0%, #6b001b 100%);
-  --gradient-accent-hover: linear-gradient(135deg, #a1122f 0%, #8b0000 100%);
-  --gradient-progress: linear-gradient(90deg, #6b001b 0%, #8b0000 50%, #a1122f 100%);
+  --gradient-accent: var(--color-accent);
+  --gradient-accent-hover: var(--color-accent-hover);
+  --gradient-progress: linear-gradient(90deg, var(--color-accent-secondary), var(--color-accent));
 
   /* Sidebar width (animated) */
   --width-sidebar: 17rem;
@@ -178,9 +178,7 @@
   }
 
   .glass-card {
-    background: color-mix(in oklab, var(--color-surface-raised) 85%, transparent);
-    backdrop-filter: blur(12px) saturate(130%);
-    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    background: var(--color-surface-raised);
   }
 
   .bg-gradient-accent {
@@ -203,7 +201,7 @@
     box-shadow:
       0 0 0 2px var(--color-ink),
       0 0 0 4px color-mix(in oklab, var(--color-accent) 35%, transparent),
-      0 0 24px -4px rgba(139, 0, 0, 0.4);
+      0 0 24px -4px color-mix(in srgb, var(--color-accent) 40%, transparent);
   }
 
   .text-balance {
@@ -239,3 +237,68 @@
     white-space: normal;
   }
 }
+
+
+/* Monochrome landing and learning overview. */
+.overview-studio {
+  animation: studio-appear .65s ease-out both;
+}
+.studio-primary { display: inline-flex; align-items: center; gap: 12px; border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent); padding: 14px 22px; font-size: 14px; font-weight: 600; box-shadow: 0 0 22px color-mix(in srgb,var(--color-accent) 24%,transparent); transition: transform .25s ease, box-shadow .25s ease; }
+.studio-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px color-mix(in srgb,var(--color-accent) 38%,transparent); }
+.studio-link { display: inline-flex; align-items: center; gap: 10px; color: #d4d4d4; font-size: 13px; transition: color .2s; }
+.studio-link:hover { color: white; }
+.studio-hero { position: relative; isolation:isolate; background: radial-gradient(ellipse at 78% 0%,color-mix(in srgb,var(--color-accent) 10%,transparent),transparent 46%),linear-gradient(115deg,#141414,#050505); }
+.studio-hero::after { content: ''; position: absolute; width: 400px; height: 400px; right: -160px; top: -220px; border: 1px solid #ffffff15; border-radius: 50%; box-shadow: 0 0 0 60px #ffffff03,0 0 0 120px #ffffff02; pointer-events: none; }
+.studio-action { background: #080808; transition: background .25s, border-color .25s, transform .25s; }
+.studio-action:hover { background: color-mix(in srgb,var(--color-accent) 6%,#111); border-color: color-mix(in srgb,var(--color-accent) 44%,transparent); box-shadow: 0 8px 28px color-mix(in srgb,var(--color-accent) 12%,transparent); transform: translateY(-3px); }
+.studio-phase summary { list-style: none; }
+.studio-phase summary::-webkit-details-marker { display: none; }
+.studio-phase[open] summary > span:last-child { transform: rotate(45deg); }
+.studio-phase summary > span:last-child { transition: transform .2s; }
+.studio-provider { background: linear-gradient(110deg,#111,#050505); transition: border-color .25s, background .25s, box-shadow .25s; }
+.studio-provider:enabled:hover { border-color: #ffffff70; background: #191919; box-shadow: 0 8px 30px #ffffff08; }
+.studio-light { background: radial-gradient(ellipse at 15% 25%,#ffffff12,transparent 50%),radial-gradient(ellipse at 85% 80%,#ffffff08,transparent 45%); animation: studio-light 12s ease-in-out infinite alternate; }
+@keyframes studio-light { from { transform: translate3d(-3%,-3%,0) scale(1); } to { transform: translate3d(3%,3%,0) scale(1.12); } }
+@keyframes studio-appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .studio-light,.overview-studio { animation: none; } .studio-primary,.studio-action,.studio-provider { transition: none; } .studio-primary:hover,.studio-action:hover { transform: none; } }
+
+/* Technology-inspired login, with no enclosing form panel. */
+.tech-plane { position:absolute; width:160%; height:80%; left:-30%; bottom:-50%; background-image:linear-gradient(#ffffff15 1px,transparent 1px),linear-gradient(90deg,#ffffff15 1px,transparent 1px); background-size:72px 72px; transform:perspective(500px) rotateX(58deg); mask-image:radial-gradient(ellipse,#000,transparent 68%); animation:tech-plane 9s linear infinite; }
+.tech-orbit { position:absolute; width:650px; height:650px; border:1px solid #ffffff0c; border-radius:50%; top:calc(50% - 325px); right:-200px; animation:tech-orbit 28s linear infinite; }
+.tech-orbit span { position:absolute; left:14.6%; top:14.6%; width:4px; height:4px; border-radius:50%; background:white; box-shadow:0 0 18px 4px #ffffff50; }
+.tech-orbit-second { width:850px; height:850px; top:calc(50% - 425px); right:-300px; animation-direction:reverse; animation-duration:38s; }
+.tech-spark { position:absolute; width:2px; height:2px; border-radius:50%; background:#fff; animation:tech-spark 7s ease-in-out infinite; }
+.tech-title { background:linear-gradient(110deg,#777 20%,#ddd 45%,#fff 50%,#777 70%); background-size:250% 100%; background-clip:text; -webkit-background-clip:text; color:transparent; animation:tech-shine 8s ease-in-out infinite; }
+.tech-status { box-shadow:0 0 12px #ffffff90; animation:tech-spark 4s ease-in-out infinite; }
+.tech-step:not(:last-child)::after { content:''; position:absolute; left:19px; top:42px; height:17px; width:1px; background:linear-gradient(#ffffff30,transparent); }
+@keyframes tech-plane { to { background-position:0 72px; } }
+@keyframes tech-orbit { to { transform:rotate(360deg); } }
+@keyframes tech-spark { 0%,100% { opacity:.2; transform:translateY(0); } 50% { opacity:.9; transform:translateY(-12px); } }
+@keyframes tech-shine { 0%,100% { background-position:100% 50%; } 50% { background-position:0% 50%; } }
+@keyframes tech-sweep { to { transform:translateX(100%); } }
+@media (prefers-reduced-motion:reduce) { .tech-plane,.tech-orbit,.tech-spark,.tech-title,.tech-status { animation:none !important; } }
+
+/* Open login actions: light is decorative, authentication state stays unchanged. */
+.luxury-access,.luxury-local { position:relative; isolation:isolate; border:0; border-radius:0; background:transparent; color:#f5f5f5; transition:filter .35s ease,color .35s ease; }
+.luxury-access::before,.luxury-local::before { content:''; position:absolute; inset:0 -10px; z-index:-1; pointer-events:none; opacity:0; background:radial-gradient(ellipse at 30% 50%,#ffffff24,transparent 72%); filter:blur(13px); transition:opacity .4s ease; }
+.luxury-emblem { display:flex; align-items:center; justify-content:center; width:48px; height:48px; flex-shrink:0; color:#fff; filter:drop-shadow(0 0 8px #ffffff40); }
+.luxury-access:not(:disabled) { border-bottom:1px solid #ffffff20; }
+.luxury-access:not(:disabled):hover { color:#fff; border-color:#ffffff80; }
+.luxury-access:disabled { opacity:.72; }
+.luxury-access > span,.luxury-access > svg,.luxury-local > span,.luxury-local > svg { transition:transform .35s ease,filter .35s ease; }
+.luxury-access:hover::before,.luxury-local:hover::before,.luxury-access:focus-visible::before,.luxury-local:focus-visible::before { opacity:1; }
+.luxury-access:hover > span,.luxury-local:hover > span { transform:scale(1.04); transform-origin:left center; filter:drop-shadow(0 0 12px #ffffff60); }
+.luxury-access:hover > svg,.luxury-local:hover > svg { transform:translateX(5px); filter:drop-shadow(0 0 8px white); }
+.luxury-access:disabled { cursor:not-allowed; color:#a3a3a3; }
+.luxury-local { color:white; }
+.luxury-access:focus-visible,.luxury-local:focus-visible { outline:2px solid white; outline-offset:4px; }
+@media(prefers-reduced-motion:reduce) { .luxury-access,.luxury-local,.luxury-access::before,.luxury-local::before,.luxury-access > span,.luxury-access > svg,.luxury-local > span,.luxury-local > svg { transition:none; transform:none !important; } }
+
+/* Let the selected profile accent carry through interactive states. */
+:root { --gradient-accent: linear-gradient(120deg,var(--color-accent),color-mix(in srgb,var(--color-accent) 62%,#111)); --gradient-accent-hover: linear-gradient(120deg,var(--color-accent-hover),var(--color-accent)); --gradient-progress: linear-gradient(90deg,var(--color-accent-secondary),var(--color-accent)); }
+button:not(:disabled),a { transition-property: color,background-color,border-color,box-shadow,transform; transition-duration: 180ms; }
+
+/* Selected accent adds restrained halos to focus, progress, and interactive surfaces. */
+:where(a,button,[role="button"],input,textarea,select):focus-visible { outline-color:var(--color-accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--color-accent) 26%,transparent),0 0 22px color-mix(in srgb,var(--color-accent) 16%,transparent); }
+:where(.bg-accent,.bg-gradient-accent) { box-shadow:0 0 20px color-mix(in srgb,var(--color-accent) 28%,transparent); }
+:where([role="progressbar"]) > div { filter:drop-shadow(0 0 6px color-mix(in srgb,var(--color-accent) 65%,transparent)); }

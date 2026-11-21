@@ -11,9 +11,11 @@ import {
 import { Compass, FlaskConical, FolderKanban, Library } from 'lucide-react'
 import { NAV_ITEMS } from './nav-items'
 import { useTopics, useLabs, useProjects } from '@/lib/data-hooks'
+import { useLocale } from '@/lib/locale'
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false)
+  const { t } = useLocale()
   const navigate = useNavigate()
   const { data: topics = [] } = useTopics()
   const { data: labs = [] } = useLabs()
@@ -41,7 +43,7 @@ export function CommandPalette() {
     <CommandDialog
       open={open}
       onOpenChange={setOpen}
-      label="Global command palette"
+      label={t('Global command palette')}
       shouldFilter
       overlayClassName="fixed inset-0 z-[99] bg-ink/75 backdrop-blur-sm"
       contentClassName="fixed left-1/2 top-[18%] z-[100] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border border-border-strong glass-card bg-surface-raised shadow-card"
@@ -49,8 +51,8 @@ export function CommandPalette() {
     >
         <div className="flex items-center border-b border-border px-3">
           <CommandInput
-            placeholder="Search topics, labs, projects…"
-            aria-label="Search command palette"
+            placeholder={t('Search topics, labs, projects…')}
+            aria-label={t('Search command palette')}
             className="h-12 w-full bg-transparent text-sm text-text-primary placeholder:text-text-muted focus:outline-none"
           />
           <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-[10px] text-text-muted sm:inline">
@@ -59,25 +61,25 @@ export function CommandPalette() {
         </div>
         <CommandList className="max-h-[60vh] overflow-y-auto p-2">
           <CommandEmpty className="py-8 text-center text-sm text-text-muted">
-            No results found.
+            {t('No results found.')}
           </CommandEmpty>
 
-          <CommandGroup heading="Pages" className="px-1 pb-2 text-[11px] uppercase tracking-wide text-text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+          <CommandGroup heading={t('Pages')} className="px-1 pb-2 text-[11px] uppercase tracking-wide text-text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
             {NAV_ITEMS.map((item) => (
               <CommandItem
                 key={item.path}
-                value={`page ${item.label}`}
+                value={`page ${t(item.label)}`}
                 onSelect={() => go(item.path)}
                 className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-text-secondary data-[selected=true]:bg-accent-soft data-[selected=true]:text-text-primary"
               >
                 <Compass size={15} aria-hidden />
-                {item.label}
+                {t(item.label)}
               </CommandItem>
             ))}
           </CommandGroup>
 
           {topicResults.length > 0 && (
-            <CommandGroup heading="Topics" className="px-1 pb-2 text-[11px] uppercase tracking-wide text-text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+            <CommandGroup heading={t('Topics')} className="px-1 pb-2 text-[11px] uppercase tracking-wide text-text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
               {topicResults.map((topic) => (
                 <CommandItem
                   key={topic.id}
@@ -93,7 +95,7 @@ export function CommandPalette() {
           )}
 
           {labs.length > 0 && (
-            <CommandGroup heading="Labs" className="px-1 pb-2 text-[11px] uppercase tracking-wide text-text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+            <CommandGroup heading={t('Labs')} className="px-1 pb-2 text-[11px] uppercase tracking-wide text-text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
               {labs.map((lab) => (
                 <CommandItem
                   key={lab.id}
@@ -109,7 +111,7 @@ export function CommandPalette() {
           )}
 
           {projects.length > 0 && (
-            <CommandGroup heading="Projects" className="px-1 pb-2 text-[11px] uppercase tracking-wide text-text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+            <CommandGroup heading={t('Projects')} className="px-1 pb-2 text-[11px] uppercase tracking-wide text-text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
               {projects.map((project) => (
                 <CommandItem
                   key={project.id}

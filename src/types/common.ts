@@ -7,16 +7,6 @@ export type Priority = 'low' | 'medium' | 'high'
 /** Lifecycle status for a Topic / Lab / Project. */
 export type ItemStatus = 'not-started' | 'in-progress' | 'completed'
 
-/** Application status for the Job Tracker pipeline. */
-export type JobStatus =
-  | 'wishlist'
-  | 'applied'
-  | 'interview'
-  | 'technical-interview'
-  | 'offer'
-  | 'rejected'
-  | 'accepted'
-
 /** The five milestones of the career path shown on the Dashboard rail. */
 export type CareerStage =
   | 'web-developer'

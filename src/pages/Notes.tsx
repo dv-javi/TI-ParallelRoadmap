@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { DialogRoot, DialogContent, DialogClose } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { Note } from '@/types'
+import { useLocale } from '@/lib/locale'
 
 function formatRelative(iso: string) {
   const diff = Date.now() - new Date(iso).getTime()
@@ -20,6 +21,7 @@ function formatRelative(iso: string) {
 }
 
 export function Notes() {
+  const { t } = useLocale()
   const { data: notes = [] } = useNotes()
   const addNoteMut   = useAddNote()
   const updateNoteMut = useUpdateNote()
@@ -82,13 +84,12 @@ export function Notes() {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-text-primary">Notes</h1>
+          <h1 className="font-display text-2xl font-semibold text-text-primary">{t("Notes")}</h1>
           <p className="mt-1 text-sm text-text-secondary">
-            <span className="font-mono-tabular">{notes.length}</span> notes ·{' '}
-            <span className="font-mono-tabular font-semibold text-warning">{notes.filter((n) => n.pinned).length}</span> pinned
-          </p>
+            <span className="font-mono-tabular">{notes.length}</span> {t("notes ·")}{' '}
+            <span className="font-mono-tabular font-semibold text-warning">{notes.filter((n) => n.pinned).length}</span> {t("pinned")}</p>
         </div>
-        <Button onClick={openNew} className="gap-1.5"><Plus size={15} />New Note</Button>
+        <Button onClick={openNew} className="gap-1.5"><Plus size={15} />{t("New Note")}</Button>
       </div>
 
       {/* Search + tag filters */}
@@ -100,8 +101,7 @@ export function Notes() {
             <button onClick={() => setActiveTag('')}
               className={cn('rounded-full border px-2.5 py-0.5 text-xs',
                 !activeTag ? 'border-accent bg-accent-soft text-accent-strong' : 'border-border text-text-muted hover:text-text-secondary')}>
-              All
-            </button>
+              {t("All")}</button>
             {allTags.map((t) => (
               <button key={t} onClick={() => setActiveTag(activeTag === t ? '' : t)}
                 className={cn('flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs',
@@ -118,7 +118,7 @@ export function Notes() {
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border py-16 text-center">
           <PenLine size={28} className="text-text-muted" />
           <p className="text-sm text-text-secondary">{notes.length === 0 ? 'No notes yet — create your first one!' : 'No notes match your filters.'}</p>
-          {notes.length === 0 && <Button onClick={openNew} size="sm" className="gap-1"><Plus size={13} />New Note</Button>}
+          {notes.length === 0 && <Button onClick={openNew} size="sm" className="gap-1"><Plus size={13} />{t("New Note")}</Button>}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -126,7 +126,7 @@ export function Notes() {
             {filtered.map((note, i) => (
               <motion.div key={note.id} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: i * 0.03 }}
-                className="group relative flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 hover:border-border-strong transition-colors">
+                className="group relative flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card-hover">
 
                 {/* Pin ribbon */}
                 {note.pinned && (
@@ -153,15 +153,15 @@ export function Notes() {
 
                 <div className="flex items-center justify-between border-t border-border pt-2 mt-1">
                   <span className="text-[10px] text-text-muted">{formatRelative(note.updatedAt)}</span>
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onClick={() => updateNoteMut.mutate({ id: note.id, pinned: !note.pinned })} title={note.pinned ? 'Unpin' : 'Pin'}
+                <div className="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                    <button aria-label={note.pinned ? 'Unpin note' : 'Pin note'} onClick={() => updateNoteMut.mutate({ id: note.id, pinned: !note.pinned })} title={note.pinned ? 'Unpin' : 'Pin'}
                       className={cn('rounded p-1 hover:bg-surface-hover', note.pinned ? 'text-warning' : 'text-text-muted')}>
                       <Pin size={12} />
                     </button>
-                    <button onClick={() => openEdit(note)} className="rounded p-1 text-text-muted hover:text-text-primary hover:bg-surface-hover">
+                    <button aria-label={`Edit ${note.title}`} onClick={() => openEdit(note)} className="rounded p-1 text-text-muted hover:text-text-primary hover:bg-surface-hover">
                       <PenLine size={12} />
                     </button>
-                    <button onClick={() => setDeleteTarget(note)} className="rounded p-1 text-text-muted hover:text-danger hover:bg-danger-soft">
+                    <button aria-label={`Delete ${note.title}`} onClick={() => setDeleteTarget(note)} className="rounded p-1 text-text-muted hover:text-danger hover:bg-danger-soft">
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -177,23 +177,23 @@ export function Notes() {
         <DialogContent title={editing ? 'Edit Note' : 'New Note'} className="max-w-2xl">
           <div className="flex flex-col gap-4">
             <div>
-              <label className="text-xs font-medium text-text-secondary">Title</label>
+              <label className="text-xs font-medium text-text-secondary">{t("Title")}</label>
               <Input value={title} onChange={(e) => setTitle(e.target.value)}
-                placeholder="Note title…" className="mt-1" autoFocus />
+                placeholder={t("Note title…")} className="mt-1" autoFocus />
             </div>
             <div>
-              <label className="text-xs font-medium text-text-secondary">Content</label>
+              <label className="text-xs font-medium text-text-secondary">{t("Content")}</label>
               <Textarea value={content} onChange={(e) => setContent(e.target.value)}
-                placeholder="Write your note here…" className="mt-1 min-h-[180px]" />
+                placeholder={t("Write your note here…")} className="mt-1 min-h-[180px]" />
             </div>
             {/* Tags */}
             <div>
-              <label className="text-xs font-medium text-text-secondary">Tags</label>
+              <label className="text-xs font-medium text-text-secondary">{t("Tags")}</label>
               <div className="mt-1 flex gap-2">
                 <Input value={tagInput} onChange={(e) => setTagInput(e.target.value)}
                   placeholder="Add tag…"
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag() } }} />
-                <Button variant="secondary" size="sm" onClick={addTag} type="button">Add</Button>
+                <Button variant="secondary" size="sm" onClick={addTag} type="button">{t("Add")}</Button>
               </div>
               {tags.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -207,7 +207,7 @@ export function Notes() {
               )}
             </div>
             <div className="flex justify-end gap-2">
-              <DialogClose asChild><Button variant="secondary" type="button">Cancel</Button></DialogClose>
+              <DialogClose asChild><Button variant="secondary" type="button">{t("Cancel")}</Button></DialogClose>
               <Button onClick={save} disabled={!title.trim()}>{editing ? 'Save Changes' : 'Create Note'}</Button>
             </div>
           </div>
@@ -218,8 +218,8 @@ export function Notes() {
       <DialogRoot open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <DialogContent title="Delete Note" description={`Delete "${deleteTarget?.title}"? This cannot be undone.`}>
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="destructive" onClick={() => { if (deleteTarget) { deleteNoteMut.mutate(deleteTarget.id); setDeleteTarget(null) } }}>Delete</Button>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>{t("Cancel")}</Button>
+            <Button variant="destructive" onClick={() => { if (deleteTarget) { deleteNoteMut.mutate(deleteTarget.id); setDeleteTarget(null) } }}>{t("Delete")}</Button>
           </div>
         </DialogContent>
       </DialogRoot>

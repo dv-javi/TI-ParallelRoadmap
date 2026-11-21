@@ -77,6 +77,9 @@ export function LearningProgressChart({ data }: { data: LearningProgressPoint[] 
 }
 
 export function HoursPerWeekChart({ data }: { data: WeekPoint[] }) {
+  if (!data.some((point) => point.hours > 0)) {
+    return <EmptyChartState message="Log a focus session or complete a lesson to see study time here." />
+  }
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
@@ -100,6 +103,9 @@ export function HoursPerWeekChart({ data }: { data: WeekPoint[] }) {
 }
 
 export function CategoryCompletionChart({ data }: { data: CategoryCompletionPoint[] }) {
+  if (!data.some((point) => point.completed > 0)) {
+    return <EmptyChartState message="Complete a lesson to see progress by subject." />
+  }
   const sorted = [...data].sort((a, b) => b.total - a.total)
   return (
     <ResponsiveContainer width="100%" height={280}>

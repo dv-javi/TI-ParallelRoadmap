@@ -5,6 +5,7 @@ import { useResources, useUpdateResource } from '@/lib/data-hooks'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import type { ResourceCategory } from '@/types'
+import { useLocale } from '@/lib/locale'
 
 const CATEGORY_META: Record<ResourceCategory, { label: string; emoji: string }> = {
   platforms:     { label: 'Platforms & Courses', emoji: '🎓' },
@@ -15,6 +16,7 @@ const CATEGORY_META: Record<ResourceCategory, { label: string; emoji: string }> 
 }
 
 export function Resources() {
+  const { t } = useLocale()
   const { data: resources = [] } = useResources()
   const updateResourceMut = useUpdateResource()
   const [search, setSearch]    = useState('')
@@ -43,12 +45,11 @@ export function Resources() {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-text-primary">Resources</h1>
+          <h1 className="font-display text-2xl font-semibold text-text-primary">{t("Resources")}</h1>
           <p className="mt-1 text-sm text-text-secondary">
-            <span className="font-mono-tabular font-semibold text-danger">{favCount}</span> favourited ·{' '}
-            <span className="font-mono-tabular font-semibold text-success">{doneCount}</span> completed ·{' '}
-            <span className="font-mono-tabular">{resources.length}</span> total
-          </p>
+            <span className="font-mono-tabular font-semibold text-danger">{favCount}</span> {t("favourited ·")}{' '}
+            <span className="font-mono-tabular font-semibold text-success">{doneCount}</span> {t("completed ·")}{' '}
+            <span className="font-mono-tabular">{resources.length}</span> {t("total")}</p>
         </div>
         <div className="w-full sm:w-72">
           <Input leftIcon={<Search size={14} />} placeholder="Search resources or tags…"
@@ -61,8 +62,7 @@ export function Resources() {
         <button onClick={() => setActiveTag('')}
           className={cn('rounded-full border px-2.5 py-0.5 text-xs transition-colors',
             !activeTag ? 'border-accent bg-accent-soft text-accent-strong' : 'border-border text-text-muted hover:text-text-secondary')}>
-          All
-        </button>
+          {t("All")}</button>
         {allTags.map((tag) => (
           <button key={tag} onClick={() => setActiveTag(activeTag === tag ? '' : tag)}
             className={cn('rounded-full border px-2.5 py-0.5 text-xs transition-colors',
@@ -74,7 +74,7 @@ export function Resources() {
 
       {/* Resource groups */}
       {byCategory.length === 0 ? (
-        <p className="py-16 text-center text-sm text-text-muted">No resources match your filters.</p>
+        <p className="py-16 text-center text-sm text-text-muted">{t("No resources match your filters.")}</p>
       ) : byCategory.map(({ cat, items }, gi) => (
         <motion.div key={cat} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
           transition={{ delay: gi * 0.05 }}>
@@ -86,7 +86,7 @@ export function Resources() {
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((resource) => (
               <div key={resource.id}
-                className={cn('group flex flex-col gap-2 rounded-xl border p-4 transition-colors hover:border-border-strong',
+                className={cn('group flex flex-col gap-2 rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:bg-surface hover:shadow-card-hover',
                   resource.completed ? 'opacity-60 hover:opacity-100' : '')}>
                 <div className="flex items-start justify-between gap-2">
                   <a href={resource.url} target="_blank" rel="noopener noreferrer"

@@ -5,7 +5,7 @@
  * This hook detects that situation (topics count === 0) and bulk-inserts
  * the full roadmap seed data so they can start tracking immediately.
  *
- * It runs exactly once per user per device via a React Query mutation that
+ * It runs once per authenticated app session via a React Query mutation that
  * is fired inside the authenticated app shell.  Subsequent logins skip it
  * because the topics row-count will already be > 0.
  */

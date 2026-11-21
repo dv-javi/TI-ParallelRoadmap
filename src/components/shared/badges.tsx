@@ -1,6 +1,7 @@
 import type { Difficulty, ItemStatus, Priority } from '@/types'
 import { Badge, ColorBadge } from '@/components/ui/badge'
 import { CATEGORIES, type CategoryId } from '@/types'
+import { useLocale } from '@/lib/locale'
 
 const STATUS_CONFIG: Record<ItemStatus, { label: string; variant: 'success' | 'info' | 'default' }> = {
   completed: { label: 'Completed', variant: 'success' },
@@ -9,8 +10,9 @@ const STATUS_CONFIG: Record<ItemStatus, { label: string; variant: 'success' | 'i
 }
 
 export function StatusBadge({ status }: { status: ItemStatus }) {
+  const { t } = useLocale()
   const config = STATUS_CONFIG[status]
-  return <Badge variant={config.variant}>{config.label}</Badge>
+  return <Badge variant={config.variant}>{t(config.label)}</Badge>
 }
 
 const PRIORITY_CONFIG: Record<Priority, { label: string; variant: 'danger' | 'warning' | 'default' }> = {
@@ -20,8 +22,9 @@ const PRIORITY_CONFIG: Record<Priority, { label: string; variant: 'danger' | 'wa
 }
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
+  const { t } = useLocale()
   const config = PRIORITY_CONFIG[priority]
-  return <Badge variant={config.variant}>{config.label}</Badge>
+  return <Badge variant={config.variant}>{t(config.label)}</Badge>
 }
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = {
@@ -43,6 +46,7 @@ const DIFFICULTY_COLOR: Record<Difficulty, string> = {
 }
 
 export function DifficultyBadge({ difficulty }: { difficulty: Difficulty }) {
+  const { t } = useLocale()
   const filled = DIFFICULTY_DOTS[difficulty]
   const color = DIFFICULTY_COLOR[difficulty]
   return (
@@ -56,12 +60,13 @@ export function DifficultyBadge({ difficulty }: { difficulty: Difficulty }) {
           />
         ))}
       </span>
-      {DIFFICULTY_LABEL[difficulty]}
+      {t(DIFFICULTY_LABEL[difficulty])}
     </span>
   )
 }
 
 export function CategoryBadge({ category }: { category: CategoryId }) {
+  const { t } = useLocale()
   const cat = CATEGORIES[category]
-  return <ColorBadge color={`var(${cat.colorVar})`} label={cat.label} />
+  return <ColorBadge color={`var(${cat.colorVar})`} label={t(cat.label)} />
 }

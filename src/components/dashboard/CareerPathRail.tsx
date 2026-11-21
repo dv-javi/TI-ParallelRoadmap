@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
 import { CAREER_STAGES } from '@/data/career-stages'
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/lib/locale'
 
 interface CareerPathRailProps {
   activeStageIndex: number
@@ -9,6 +10,7 @@ interface CareerPathRailProps {
 }
 
 export function CareerPathRail({ activeStageIndex, overallProgress }: CareerPathRailProps) {
+  const { t } = useLocale()
   const stageCount = CAREER_STAGES.length
   // Fill the rail proportionally to how far into the active stage we are,
   // using overall % as a smooth proxy so the line never looks "stuck".
@@ -22,14 +24,14 @@ export function CareerPathRail({ activeStageIndex, overallProgress }: CareerPath
       <div className="mb-7 flex items-center justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
-            Career Path
+            {t('Career Path')}
           </p>
           <h2 className="mt-1 font-display text-lg font-semibold text-text-primary">
             {CAREER_STAGES[activeStageIndex].label}
           </h2>
         </div>
         <span className="font-mono-tabular text-sm text-text-secondary">
-          Stage {activeStageIndex + 1} / {stageCount}
+            {t('Stage {current} / {total}').replace('{current}', String(activeStageIndex + 1)).replace('{total}', String(stageCount))}
         </span>
       </div>
 
@@ -57,7 +59,7 @@ export function CareerPathRail({ activeStageIndex, overallProgress }: CareerPath
                   className={cn(
                     'flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-semibold',
                     isDone && 'border-success bg-success text-ink',
-                    isActive && 'border-accent-hover bg-gradient-accent text-white shadow-glow',
+                    isActive && 'border-accent-hover bg-gradient-accent text-on-accent shadow-glow',
                     !isDone && !isActive && 'border-border-strong bg-surface-raised text-text-muted'
                   )}
                 >
@@ -65,7 +67,7 @@ export function CareerPathRail({ activeStageIndex, overallProgress }: CareerPath
                 </motion.div>
                 {isActive && (
                   <motion.span
-                    className="absolute -bottom-1 h-2 w-2 rounded-full bg-accent-hover shadow-[0_0_6px_rgba(161,18,47,0.7)]"
+                    className="absolute -bottom-1 h-2 w-2 rounded-full bg-accent-hover shadow-glow"
                     animate={{ opacity: [1, 0.3, 1] }}
                     transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ top: 28 }}

@@ -81,6 +81,7 @@ See `ARCHITECTURE.md` for the full InsForge schema and data flow.
 
 - Dashboard with stats, career path rail, charts, and upcoming topics
 - Learning Tracker — 62 topics with filters, sorting, and detail pages (theory, quiz, checklist)
+- Learning Paths — structured computer-science and cybersecurity tracks with placement guidance, module progress, curated resources, and certification preparation
 - Labs, Projects, Certifications with CRUD and progress tracking
 - Pomodoro Planner with session logging
 - Job application pipeline tracker

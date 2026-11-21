@@ -13,6 +13,7 @@ import { Select, SelectItem } from '@/components/ui/select'
 import { DialogRoot, DialogContent, DialogClose } from '@/components/ui/dialog'
 import { DifficultyBadge, StatusBadge } from '@/components/shared/badges'
 import type { Lab, ItemStatus, Difficulty } from '@/types'
+import { useLocale } from '@/lib/locale'
 
 const labSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -29,6 +30,7 @@ const CYCLE: Record<ItemStatus, ItemStatus> = {
 }
 
 export function Labs() {
+  const { t } = useLocale()
   const { data: labs = [] } = useLabs()
   const addLabMut = useAddLab()
   const updateLabMut = useUpdateLab()
@@ -71,27 +73,26 @@ export function Labs() {
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex max-w-5xl flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-text-primary">Labs</h1>
+          <h1 className="font-display text-2xl font-semibold text-text-primary">{t("Labs")}</h1>
           <p className="mt-1 text-sm text-text-secondary">
-            <span className="font-mono-tabular font-semibold text-success">{completed}</span> / <span className="font-mono-tabular">{labs.length}</span> completed
-          </p>
+            <span className="font-mono-tabular font-semibold text-success">{completed}</span> / <span className="font-mono-tabular">{labs.length}</span> {t("completed")}</p>
         </div>
-        <Button onClick={openNew} className="gap-1.5"><Plus size={15} />Add Lab</Button>
+        <Button onClick={openNew} className="gap-1.5"><Plus size={15} />{t("Add Lab")}</Button>
       </div>
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2">
-        <Select value={statusFilter || undefined} onValueChange={(v) => setStatusFilter(v === '__all__' ? '' : v as ItemStatus)} placeholder="All Statuses" className="w-[160px]">
-          <SelectItem value="__all__">All Statuses</SelectItem>
-          <SelectItem value="not-started">Not Started</SelectItem>
-          <SelectItem value="in-progress">In Progress</SelectItem>
-          <SelectItem value="completed">Completed</SelectItem>
+        <Select value={statusFilter || undefined} onValueChange={(v) => setStatusFilter(v === '__all__' ? '' : v as ItemStatus)} placeholder={t("All Statuses")} className="w-[160px]">
+          <SelectItem value="__all__">{t("All Statuses")}</SelectItem>
+          <SelectItem value="not-started">{t("Not Started")}</SelectItem>
+          <SelectItem value="in-progress">{t("In Progress")}</SelectItem>
+          <SelectItem value="completed">{t("Completed")}</SelectItem>
         </Select>
-        <Select value={diffFilter || undefined} onValueChange={(v) => setDiffFilter(v === '__all__' ? '' : v as Difficulty)} placeholder="All Levels" className="w-[140px]">
-          <SelectItem value="__all__">All Levels</SelectItem>
-          <SelectItem value="beginner">Beginner</SelectItem>
-          <SelectItem value="intermediate">Intermediate</SelectItem>
-          <SelectItem value="advanced">Advanced</SelectItem>
+        <Select value={diffFilter || undefined} onValueChange={(v) => setDiffFilter(v === '__all__' ? '' : v as Difficulty)} placeholder={t("All Levels")} className="w-[140px]">
+          <SelectItem value="__all__">{t("All Levels")}</SelectItem>
+          <SelectItem value="beginner">{t("Beginner")}</SelectItem>
+          <SelectItem value="intermediate">{t("Intermediate")}</SelectItem>
+          <SelectItem value="advanced">{t("Advanced")}</SelectItem>
         </Select>
       </div>
 
@@ -108,12 +109,12 @@ export function Labs() {
           <tbody className="divide-y divide-border bg-surface">
             <AnimatePresence initial={false}>
               {filtered.length === 0 ? (
-                <tr><td colSpan={8} className="py-16 text-center text-sm text-text-muted">No labs yet. Add your first lab!</td></tr>
+                <tr><td colSpan={8} className="py-16 text-center text-sm text-text-muted">{t("No labs yet. Add your first lab!")}</td></tr>
               ) : filtered.map((lab, i) => (
                 <motion.tr key={lab.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                   transition={{ delay: i * 0.02 }} className="group hover:bg-surface-hover">
                   <td className="px-4 py-3">
-                    <button onClick={() => setLabStatusMut.mutate({ id: lab.id, status: CYCLE[lab.status] })} className="rounded p-1 hover:bg-surface-hover">
+                    <button aria-label={`Status: ${lab.status}. Click to advance`} onClick={() => setLabStatusMut.mutate({ id: lab.id, status: CYCLE[lab.status] })} className="rounded p-1 hover:bg-surface-hover">
                       {lab.status === 'completed' ? <CheckCircle2 size={18} className="text-success" /> :
                        lab.status === 'in-progress' ? <PlayCircle size={18} className="text-info" /> :
                        <Circle size={18} className="text-text-muted" />}
@@ -126,9 +127,9 @@ export function Labs() {
                   <td className="px-4 py-3"><StatusBadge status={lab.status} /></td>
                   <td className="max-w-[200px] px-4 py-3 text-xs text-text-muted truncate">{lab.notes || '—'}</td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => openEdit(lab)} className="rounded p-1 text-text-muted hover:text-text-primary hover:bg-surface-hover"><Pencil size={14} /></button>
-                      <button onClick={() => setDeleteTarget(lab)} className="rounded p-1 text-text-muted hover:text-danger hover:bg-danger-soft"><Trash2 size={14} /></button>
+                    <div className="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                      <button aria-label={`Edit ${lab.name}`} onClick={() => openEdit(lab)} className="rounded p-1 text-text-muted hover:text-text-primary hover:bg-surface-hover"><Pencil size={14} /></button>
+                      <button aria-label={`Delete ${lab.name}`} onClick={() => setDeleteTarget(lab)} className="rounded p-1 text-text-muted hover:text-danger hover:bg-danger-soft"><Trash2 size={14} /></button>
                     </div>
                   </td>
                 </motion.tr>
@@ -137,7 +138,7 @@ export function Labs() {
           </tbody>
         </table>
         <div className="border-t border-border bg-surface-raised px-4 py-2.5">
-          <span className="font-mono-tabular text-xs text-text-muted">{filtered.length} of {labs.length} labs</span>
+          <span className="font-mono-tabular text-xs text-text-muted">{filtered.length} {t("of")}{' '}{labs.length} {t("labs")}</span>
         </div>
       </div>
 
@@ -147,33 +148,33 @@ export function Labs() {
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2 flex flex-col gap-1">
-                <label className="text-xs font-medium text-text-secondary">Lab Name *</label>
+                <label className="text-xs font-medium text-text-secondary">{t("Lab Name *")}</label>
                 <Input {...register('name')} placeholder="Install Windows Server" />
                 {errors.name && <p className="text-xs text-danger">{errors.name.message}</p>}
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-text-secondary">Technology *</label>
+                <label className="text-xs font-medium text-text-secondary">{t("Technology *")}</label>
                 <Input {...register('technology')} placeholder="Windows Server" />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-text-secondary">Estimated Hours</label>
+                <label className="text-xs font-medium text-text-secondary">{t("Estimated Hours")}</label>
                 <Input type="number" min={0.5} step={0.5} {...register('estimatedHours')} />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-text-secondary">Difficulty</label>
+                <label className="text-xs font-medium text-text-secondary">{t("Difficulty")}</label>
                 <Select value={watch('difficulty')} onValueChange={(v) => setValue('difficulty', v as Difficulty)}>
-                  <SelectItem value="beginner">Beginner</SelectItem>
-                  <SelectItem value="intermediate">Intermediate</SelectItem>
-                  <SelectItem value="advanced">Advanced</SelectItem>
+                  <SelectItem value="beginner">{t("Beginner")}</SelectItem>
+                  <SelectItem value="intermediate">{t("Intermediate")}</SelectItem>
+                  <SelectItem value="advanced">{t("Advanced")}</SelectItem>
                 </Select>
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-text-secondary">Notes</label>
+              <label className="text-xs font-medium text-text-secondary">{t("Notes")}</label>
               <Textarea {...register('notes')} rows={3} placeholder="Any notes about this lab…" />
             </div>
             <div className="flex justify-end gap-2">
-              <DialogClose asChild><Button variant="secondary" type="button">Cancel</Button></DialogClose>
+              <DialogClose asChild><Button variant="secondary" type="button">{t("Cancel")}</Button></DialogClose>
               <Button type="submit">{editing ? 'Save Changes' : 'Add Lab'}</Button>
             </div>
           </form>
@@ -184,8 +185,8 @@ export function Labs() {
       <DialogRoot open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <DialogContent title="Delete Lab" description={`Are you sure you want to delete "${deleteTarget?.name}"? This cannot be undone.`}>
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="destructive" onClick={() => { if (deleteTarget) { deleteLabMut.mutate(deleteTarget.id); setDeleteTarget(null) } }}>Delete</Button>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>{t("Cancel")}</Button>
+            <Button variant="destructive" onClick={() => { if (deleteTarget) { deleteLabMut.mutate(deleteTarget.id); setDeleteTarget(null) } }}>{t("Delete")}</Button>
           </div>
         </DialogContent>
       </DialogRoot>

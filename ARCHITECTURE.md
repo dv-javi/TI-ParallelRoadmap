@@ -50,7 +50,7 @@ projects               — portfolio projects
 certifications         — 8 certification paths
 resources              — documentation, YouTube, free labs, communities
 notes                  — personal markdown notes
-job_applications       — job pipeline with interview tracking
+job_applications       — legacy table retained to preserve existing records; no active UI
 pomodoro_sessions      — focus timer sessions (date, duration_minutes, topic_id)
 activity_log           — one row per active day → drives streak calculation
 xp_log                 — append-only XP ledger (reason, entity_id)

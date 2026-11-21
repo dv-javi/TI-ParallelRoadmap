@@ -7,7 +7,6 @@ import type {
   Lab,
   Project,
   Certification,
-  JobApplication,
   Note,
   ResourceItem,
 } from '@/types'
@@ -173,47 +172,6 @@ export function toCertificationRow(patch: Partial<Certification>): Record<string
   if (patch.estimatedStudyHours !== undefined) row.estimated_study_hours = patch.estimatedStudyHours
   if (patch.targetDate !== undefined) row.target_date = patch.targetDate
   if (patch.notes !== undefined) row.notes = patch.notes
-  return row
-}
-
-// ─── Job Applications ───────────────────────────────────────────────────────────
-
-export function mapJobApplication(row: Record<string, unknown>): JobApplication {
-  return {
-    id: str(row.id),
-    company: str(row.company),
-    position: str(row.position),
-    salary: nullableStr(row.salary),
-    country: str(row.country),
-    workMode: (row.work_mode ?? row.workMode ?? 'remote') as JobApplication['workMode'],
-    status: row.status as JobApplication['status'],
-    applicationDate: nullableStr(row.application_date ?? row.applicationDate),
-    interviewDate: nullableStr(row.interview_date ?? row.interviewDate),
-    followUpDate: nullableStr(row.follow_up_date ?? row.followUpDate),
-    notes: str(row.notes),
-    interviewNotes: str(row.interview_notes ?? row.interviewNotes),
-    link: nullableStr(row.link),
-    linkedinUrl: nullableStr(row.linkedin_url ?? row.linkedinUrl),
-    cvVersion: nullableStr(row.cv_version ?? row.cvVersion),
-  }
-}
-
-export function toJobRow(job: Partial<JobApplication>): Record<string, unknown> {
-  const row: Record<string, unknown> = {}
-  if (job.company !== undefined) row.company = job.company
-  if (job.position !== undefined) row.position = job.position
-  if (job.salary !== undefined) row.salary = job.salary
-  if (job.country !== undefined) row.country = job.country
-  if (job.workMode !== undefined) row.work_mode = job.workMode
-  if (job.status !== undefined) row.status = job.status
-  if (job.applicationDate !== undefined) row.application_date = job.applicationDate
-  if (job.interviewDate !== undefined) row.interview_date = job.interviewDate
-  if (job.followUpDate !== undefined) row.follow_up_date = job.followUpDate
-  if (job.notes !== undefined) row.notes = job.notes
-  if (job.interviewNotes !== undefined) row.interview_notes = job.interviewNotes
-  if (job.link !== undefined) row.link = job.link
-  if (job.linkedinUrl !== undefined) row.linkedin_url = job.linkedinUrl
-  if (job.cvVersion !== undefined) row.cv_version = job.cvVersion
   return row
 }
 

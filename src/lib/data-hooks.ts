@@ -23,16 +23,16 @@ import {
   mapLab,
   mapProject,
   mapCertification,
-  mapJobApplication,
   mapNote,
   mapResource,
   toLabRow,
   toProjectRow,
   toCertificationRow,
-  toJobRow,
   toResourceRow,
 } from '@/lib/db-mapper'
-import type { Lab, Project, Certification, JobApplication, Note, ResourceItem } from '@/types'
+import type { Lab, Project, Certification, Note, ResourceItem, Topic } from '@/types'
+import { useEffect } from 'react'
+import { applyAccent } from '@/lib/theme'
 
 // ─── Query key factory ────────────────────────────────────────────────────────
 export const qk = {
@@ -41,13 +41,13 @@ export const qk = {
   labs:         (uid: string) => ['labs',         uid] as const,
   projects:     (uid: string) => ['projects',     uid] as const,
   certifications:(uid: string)=> ['certifications',uid] as const,
-  jobs:         (uid: string) => ['jobs',         uid] as const,
   notes:        (uid: string) => ['notes',        uid] as const,
   resources:    (uid: string) => ['resources',    uid] as const,
   stats:        (uid: string) => ['stats',        uid] as const,
   pomodoro:     (uid: string) => ['pomodoro',     uid] as const,
   xpLog:        (uid: string) => ['xp_log',       uid] as const,
   achievements: (uid: string) => ['achievements', uid] as const,
+  profile:      (uid: string) => ['profile', uid] as const,
 }
 
 // ─── Generic helpers ──────────────────────────────────────────────────────────
@@ -55,6 +55,42 @@ export const qk = {
 function useUid() {
   const { user } = useAuth()
   return user?.id ?? ''
+}
+
+export type UserProfile = {
+  id: string
+  display_name: string | null
+  avatar_url: string | null
+  avatar_key: string | null
+  accent_color: string | null
+  avatar_display_url?: string | null
+}
+
+export function useUserProfile() {
+  const userId = useUid()
+  return useQuery({
+    queryKey: qk.profile(userId),
+    enabled: !!userId,
+    staleTime: 50 * 60 * 1000,
+    refetchInterval: 50 * 60 * 1000,
+    queryFn: async (): Promise<UserProfile | null> => {
+      const { data, error } = await insforge.database.from('user_profiles')
+        .select('id,display_name,avatar_url,avatar_key,accent_color').eq('id', userId).maybeSingle()
+      if (error) throw new Error(error.message)
+      if (!data) return null
+      const profile = data as UserProfile
+      if (!profile.avatar_key) return { ...profile, avatar_display_url: profile.avatar_url }
+      const signed = await insforge.storage.from('profile-avatars').createSignedUrl(profile.avatar_key, 3600)
+      if (signed.error) throw new Error(signed.error.message)
+      return { ...profile, avatar_display_url: signed.data?.signedUrl ?? null }
+    },
+  })
+}
+
+export function useApplyUserTheme() {
+  const { data } = useUserProfile()
+  useEffect(() => { applyAccent(data?.accent_color) }, [data?.accent_color])
+  useEffect(() => () => applyAccent(undefined), [])
 }
 
 function todayISO() {
@@ -390,67 +426,6 @@ export function useUpdateCertification() {
       qc.invalidateQueries({ queryKey: qk.certifications(userId) })
       qc.invalidateQueries({ queryKey: qk.stats(userId) })
     },
-  })
-}
-
-// ─── Job Applications ─────────────────────────────────────────────────────────
-
-export function useJobApplications() {
-  const userId = useUid()
-  return useQuery({
-    queryKey: qk.jobs(userId),
-    enabled: !!userId,
-    staleTime: 30_000,
-    queryFn: async () => {
-      const { data, error } = await insforge.database
-        .from('job_applications').select().eq('user_id', userId)
-        .order('created_at', { ascending: false })
-      if (error) throw new Error(error.message)
-      return (data ?? []).map((row) => mapJobApplication(row as Record<string, unknown>))
-    },
-  })
-}
-
-export function useAddJobApplication() {
-  const userId = useUid()
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (job: Omit<JobApplication, 'id'>) => {
-      const { error } = await insforge.database.from('job_applications').insert([{
-        ...toJobRow(job),
-        id: `job-${uid()}`,
-        user_id: userId,
-      }]).select()
-      if (error) throw new Error(error.message)
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.jobs(userId) }),
-  })
-}
-
-export function useUpdateJobApplication() {
-  const userId = useUid()
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, ...patch }: Partial<JobApplication> & { id: string }) => {
-      const { error } = await insforge.database
-        .from('job_applications').update({ ...toJobRow(patch), updated_at: new Date().toISOString() })
-        .eq('id', id).eq('user_id', userId)
-      if (error) throw new Error(error.message)
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.jobs(userId) }),
-  })
-}
-
-export function useDeleteJobApplication() {
-  const userId = useUid()
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await insforge.database
-        .from('job_applications').delete().eq('id', id).eq('user_id', userId)
-      if (error) throw new Error(error.message)
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.jobs(userId) }),
   })
 }
 

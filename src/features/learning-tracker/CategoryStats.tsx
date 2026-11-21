@@ -10,7 +10,7 @@ interface CategoryStatsProps {
 
 export function CategoryStats({ topics, activeCategory, onSelect }: CategoryStatsProps) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
       {CATEGORY_LIST.map((cat, i) => {
         const inCat = topics.filter((t) => t.category === cat.id)
         const done = inCat.filter((t) => t.status === 'completed').length
@@ -21,11 +21,16 @@ export function CategoryStats({ topics, activeCategory, onSelect }: CategoryStat
         return (
           <motion.button
             key={cat.id}
+            type="button"
+            aria-pressed={isActive}
+            aria-label={`${cat.label}: ${done} of ${inCat.length} complete. Filter topics.`}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
             onClick={() => onSelect(isActive ? '' : cat.id)}
-            className="relative flex min-w-[130px] shrink-0 flex-col rounded-xl border p-3 text-left transition-all"
+            className="relative flex min-w-0 flex-col rounded-xl border p-3 text-left transition-all hover:border-border-strong"
             style={{
               borderColor: isActive
                 ? `color-mix(in oklab, ${color} 50%, transparent)`
@@ -36,7 +41,7 @@ export function CategoryStats({ topics, activeCategory, onSelect }: CategoryStat
             }}
           >
             <span
-              className="text-[11px] font-semibold uppercase tracking-wide"
+              className="truncate text-[10px] font-semibold uppercase tracking-wide sm:text-[11px]"
               style={{ color }}
             >
               {cat.label}
@@ -56,6 +61,7 @@ export function CategoryStats({ topics, activeCategory, onSelect }: CategoryStat
                 transition={{ duration: 0.5, delay: i * 0.03 + 0.1 }}
               />
             </div>
+            <span className="mt-1.5 text-[10px] text-text-muted">{pct}% complete · show topics</span>
           </motion.button>
         )
       })}

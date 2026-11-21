@@ -1,5 +1,5 @@
 import { CATEGORIES, type CategoryId } from '@/types'
-import type { Topic, Lab, Project, Certification, JobApplication, PomodoroSession } from '@/types'
+import type { Topic, Lab, Project, Certification, PomodoroSession } from '@/types'
 
 export function percent(done: number, total: number) {
   if (total === 0) return 0
@@ -113,15 +113,6 @@ export function hoursStudiedThisMonth(topics: Topic[], sessions: PomodoroSession
   }).reduce((sum, s) => sum + s.durationMinutes / 60, 0)
 
   return Math.round((topicHours + pomHours) * 10) / 10
-}
-
-export function applicationsSentThisMonth(jobs: JobApplication[]): number {
-  const now = new Date()
-  return jobs.filter((j) => {
-    if (!j.applicationDate) return false
-    const d = new Date(j.applicationDate)
-    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
-  }).length
 }
 
 export function calculateXP(topics: Topic[], labs: Lab[], projects: Project[], certifications: Certification[], sessions: PomodoroSession[]): number {

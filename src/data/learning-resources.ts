@@ -1,0 +1,19 @@
+import type { CategoryId } from '../types/category'
+
+// These complement the topic-specific links; category resources are labelled as such.
+export const LEARNING_RESOURCES = [
+  { id: 'aws-educate', title: 'AWS Educate · laboratorios de nube', url: 'https://aws.amazon.com/education/awseducate/', type: 'Curso + insignias gratuitas', detail: 'Cursos y laboratorios para principiantes. Requiere cuenta; las insignias dependen del curso. No otorga AWS Certification.', categories: ['cloud', 'virtualization', 'networking', 'security'] },
+  { id: 'cloudflare', title: 'Cloudflare · cómo funciona Internet', url: 'https://www.cloudflare.com/learning/', type: 'Lectura gratuita', detail: 'DNS, redes, TLS, nube y seguridad web. Este centro de aprendizaje no promete un certificado.', categories: ['networking', 'cloud', 'security'] },
+  { id: 'microsoft', title: 'Microsoft Learn · formación autoguiada', url: 'https://learn.microsoft.com/en-us/training/', type: 'Cursos + logros gratuitos', detail: 'Elige un módulo relacionado con tu tema. Los logros de aprendizaje no son certificaciones profesionales; los exámenes son independientes.', categories: ['operating-systems', 'windows-server', 'cloud', 'security', 'tools', 'soft-skills'] },
+  { id: 'cisco-network', title: 'Cisco · Networking Basics', url: 'https://www.netacad.com/courses/networking-basics', type: 'Curso gratuito', detail: 'Fundamentos de redes. Consulta los requisitos de finalización y reconocimientos al inscribirte; no equivale a CCNA.', categories: ['networking', 'hardware', 'tools'] },
+  { id: 'cisco-security', title: 'Cisco · Introduction to Cybersecurity', url: 'https://www.netacad.com/courses/introduction-to-cybersecurity', type: 'Curso gratuito', detail: 'Introducción a riesgos y protección digital. Los reconocimientos del curso no equivalen al examen CCST.', categories: ['security'] },
+  { id: 'cs50-certificate', title: 'Harvard CS50 · certificado de finalización', url: 'https://cs50.harvard.edu/x/certificate/', type: 'Certificado gratuito con requisitos', detail: 'CS50 ofrece su certificado gratuito al cumplir los requisitos de ejercicios, laboratorios y proyecto final. El certificado verificado de edX es diferente.', categories: ['hardware', 'operating-systems', 'scripting', 'tools', 'soft-skills'] },
+  { id: 'docker-learn', title: 'Docker · aprende con ejercicios', url: 'https://docs.docker.com/get-started/', type: 'Guías gratuitas', detail: 'Conceptos y práctica de contenedores. Algunas funciones del producto tienen planes propios; leer la documentación no otorga una certificación.', categories: ['virtualization'] },
+  { id: 'python-tutorial', title: 'Python · tutorial oficial', url: 'https://docs.python.org/3/tutorial/', type: 'Documentación gratuita', detail: 'Ejemplos ejecutables para practicar programación. Asume conocimientos básicos de programación.', categories: ['scripting'] },
+  { id: 'network-video', title: 'Computer Networking · curso en YouTube', url: 'https://www.youtube.com/watch?v=qiQR5rTSshw', type: 'Video gratuito · inglés', detail: 'Curso de redes como complemento de categoría. Avanza al capítulo relacionado con tu lección; no es un examen ni un certificado.', categories: ['networking', 'cloud', 'security', 'hardware', 'virtualization', 'windows-server'] },
+  { id: 'cpp-video', title: 'C++ · de principiante a avanzado en YouTube', url: 'https://www.youtube.com/watch?v=8jLOx1hD3_o', type: 'Video gratuito · inglés', detail: 'Complemento de fundamentos de programación y memoria. No reemplaza la práctica específica de la lección.', categories: ['scripting', 'operating-systems'] },
+] as const
+
+export function resourcesForCategory(category: CategoryId) {
+  return LEARNING_RESOURCES.filter((resource) => (resource.categories as readonly string[]).includes(category))
+}

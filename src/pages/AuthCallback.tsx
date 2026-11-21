@@ -9,8 +9,10 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
 import { useServerAuthRoutes } from '@/lib/insforge'
 import { Terminal } from 'lucide-react'
+import { useLocale } from '@/lib/locale'
 
 export function AuthCallback() {
+  const { t } = useLocale()
   const { refreshUser, isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
 
@@ -47,7 +49,7 @@ export function AuthCallback() {
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft">
           <Terminal size={22} className="text-accent-strong" />
         </div>
-        <p className="text-sm text-text-muted">Signing you in…</p>
+        <p className="text-sm text-text-muted">{t("Signing you in…")}</p>
         <div className="flex gap-1">
           {[0, 1, 2].map((i) => (
             <span

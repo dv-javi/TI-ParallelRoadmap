@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type ReactNode } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -9,25 +9,18 @@ interface Props {
 
 interface State {
   hasError: boolean
-  error: Error | null
 }
 
 /** Catches render errors so a single failure does not blank the entire app. */
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false, error: null }
+  state: State = { hasError: false }
 
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error }
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    if (import.meta.env.DEV) {
-      console.error('[ErrorBoundary]', error, info.componentStack)
-    }
+  static getDerivedStateFromError(): State {
+    return { hasError: true }
   }
 
   private handleRetry = () => {
-    this.setState({ hasError: false, error: null })
+    this.setState({ hasError: false })
   }
 
   render() {
@@ -47,11 +40,6 @@ export class ErrorBoundary extends Component<Props, State> {
             <p className="mt-2 text-sm text-text-muted">
               An unexpected error occurred. Your data is safe — try reloading this view.
             </p>
-            {import.meta.env.DEV && this.state.error && (
-              <pre className="mt-4 max-h-32 overflow-auto rounded-lg bg-surface-raised p-3 text-left text-xs text-danger">
-                {this.state.error.message}
-              </pre>
-            )}
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
               <Button onClick={this.handleRetry} className="gap-2">
                 <RefreshCw size={15} aria-hidden />

@@ -16,16 +16,15 @@
 8. [Projects](#8-projects)
 9. [Certifications](#9-certifications)
 10. [Planner & Pomodoro Timer](#10-planner--pomodoro-timer)
-11. [Job Tracker](#11-job-tracker)
-12. [Resources](#12-resources)
-13. [Notes](#13-notes)
-14. [Settings — Backup & Restore](#14-settings)
-15. [How Progress Works](#15-how-progress-works)
-16. [How the XP & Level System Works](#16-xp--level-system)
-17. [How the Streak System Works](#17-streak-system)
-18. [How Statistics Are Calculated](#18-statistics-reference)
-19. [Keyboard Shortcuts](#19-keyboard-shortcuts)
-20. [Troubleshooting](#20-troubleshooting)
+11. [Resources](#11-resources)
+12. [Notes](#12-notes)
+13. [Settings — Backup & Restore](#13-settings)
+14. [How Progress Works](#14-how-progress-works)
+15. [How the XP & Level System Works](#15-xp--level-system)
+16. [How the Streak System Works](#16-streak-system)
+17. [How Statistics Are Calculated](#17-statistics-reference)
+18. [Keyboard Shortcuts](#18-keyboard-shortcuts)
+19. [Troubleshooting](#19-troubleshooting)
 21. [Future Improvements](#21-future-improvements)
 22. [Final Audit](#22-final-audit)
 
@@ -97,19 +96,17 @@ src/
 │   ├── labs.ts
 │   ├── projects.ts
 │   ├── certifications.ts
-│   ├── jobs.ts           # Starts empty
 │   ├── resources.ts
 │   ├── career-stages.ts
 │   └── roadmap-meta.ts
 │
 ├── types/                # TypeScript interfaces — single source of truth
-│   ├── common.ts         # Difficulty, Priority, ItemStatus, JobStatus, PomodoroSession…
+│   ├── common.ts         # Difficulty, Priority, ItemStatus, PomodoroSession…
 │   ├── category.ts       # CategoryId, Category, CATEGORIES
 │   ├── topic.ts          # Topic, TopicSeed, QuizQuestion
 │   ├── lab.ts
 │   ├── project.ts
 │   ├── certification.ts
-│   ├── job.ts            # JobApplication, WorkMode
 │   ├── resource.ts       # ResourceItem, ResourceCategory
 │   ├── note.ts           # Note
 │   └── index.ts          # Barrel export
@@ -138,7 +135,7 @@ src/
 | Projects | ✅ | CRUD table with GitHub links |
 | Certifications | ✅ | Progress tracking, target dates, edit |
 | Planner / Pomodoro | ✅ | 25/5/15 min timer, session logging, stats |
-| Job Tracker | ✅ | Full pipeline, remote/hybrid/office, interview notes |
+| English for IT | ✅ | Six practical units for tech vocabulary, programming, Git, tickets, and team communication |
 | Resources | ✅ | Favourite, complete, search, tag filter |
 | Notes | ✅ | Create/edit/delete, pin, tags, search |
 | Settings | ✅ | Export JSON, import JSON, reset, keyboard shortcuts |
@@ -378,37 +375,7 @@ While the timer is running, the browser tab title updates to show the remaining 
 
 ---
 
-## 11. Job Tracker
-
-Navigate via sidebar or press `G J`.
-
-### Pipeline Overview
-
-Clickable status pills at the top show how many applications are in each stage. Click a pill to filter; click **Clear** to reset.
-
-### Adding an Application
-
-Click **Add Application** and fill in:
-- Company, Position (required)
-- Status (Wishlist / Applied / Interview / Technical Round / Offer / Accepted / Rejected)
-- Work Mode (Remote / Hybrid / Office)
-- Country, Salary
-- Application Date, Interview Date, Follow-up Date
-- CV Version (e.g. `v3-it-support`)
-- Job URL, LinkedIn URL
-- Notes, Interview Notes
-
-### Expanding a Row
-
-Click **More** on any row to reveal notes, interview notes, interview date, CV version and LinkedIn URL inline.
-
-### Editing & Deleting
-
-Hover a row → pencil icon to edit, trash icon to delete with confirmation.
-
----
-
-## 12. Resources
+## 11. Resources
 
 Navigate via sidebar or press `G R`.
 
@@ -430,7 +397,7 @@ Click any tag pill below the search box to filter resources by that tag. Click a
 
 ---
 
-## 13. Notes
+## 12. Notes
 
 Navigate via sidebar or press `G T`.
 
@@ -456,7 +423,7 @@ Click the **pen** icon on a note card to open the edit dialog. The `updatedAt` t
 
 ---
 
-## 14. Settings
+## 13. Settings
 
 Navigate via sidebar or press `G S`.
 
@@ -507,7 +474,7 @@ Shows the count of each entity type and an estimate of how many KB the localStor
 
 ---
 
-## 15. How Progress Works
+## 14. How Progress Works
 
 ### Topic Status Lifecycle
 
@@ -531,7 +498,7 @@ Overall Progress = (completedTopics / 62) × 100
 
 ---
 
-## 16. XP & Level System
+## 15. XP & Level System
 
 ### XP Sources
 
@@ -559,7 +526,7 @@ The sidebar footer displays your current level and a mini progress bar showing X
 
 ---
 
-## 17. Streak System
+## 16. Streak System
 
 ### How Streaks Work
 
@@ -588,7 +555,7 @@ The maximum consecutive run ever achieved, calculated over the entire sorted act
 
 ---
 
-## 18. Statistics Reference
+## 17. Statistics Reference
 
 | Statistic | Formula |
 |---|---|
@@ -603,7 +570,7 @@ The maximum consecutive run ever achieved, calculated over the entire sorted act
 
 ---
 
-## 19. Keyboard Shortcuts
+## 18. Keyboard Shortcuts
 
 | Shortcut | Action |
 |---|---|
@@ -615,7 +582,7 @@ The maximum consecutive run ever achieved, calculated over the entire sorted act
 | `G` then `P` | Go to Projects |
 | `G` then `C` | Go to Certifications |
 | `G` then `N` | Go to Planner |
-| `G` then `J` | Go to Job Tracker |
+| `G` then `E` | Go to English for IT |
 | `G` then `R` | Go to Resources |
 | `G` then `T` | Go to Notes |
 | `G` then `S` | Go to Settings |
@@ -624,7 +591,7 @@ The maximum consecutive run ever achieved, calculated over the entire sorted act
 
 ---
 
-## 20. Troubleshooting
+## 19. Troubleshooting
 
 ### The dashboard shows progress I didn't enter
 
@@ -652,7 +619,7 @@ It shouldn't — Zustand's `persist` middleware saves to localStorage on every m
 
 ---
 
-## 21. Future Improvements
+## 20. Future Improvements
 
 - **Custom topics** — UI to add/edit/delete topics without editing seed files
 - **Study calendar** — schedule sessions on specific dates, see overdue items
@@ -667,7 +634,7 @@ It shouldn't — Zustand's `persist` middleware saves to localStorage on every m
 
 ---
 
-## 22. Final Audit
+## 21. Final Audit
 
 The following checklist verifies every feature is working before considering the project complete.
 
@@ -707,11 +674,7 @@ The following checklist verifies every feature is working before considering the
 | Planner — Break modes don't log sessions | ✅ |
 | Planner — Session log shows today's entries | ✅ |
 | Planner — Browser title updates while running | ✅ |
-| Job Tracker — starts empty | ✅ |
-| Job Tracker — Add application form works | ✅ |
-| Job Tracker — Edit / Delete work | ✅ |
-| Job Tracker — Pipeline filter pills work | ✅ |
-| Job Tracker — Expand row shows extra fields | ✅ |
+| English for IT — course units and examples render | ✅ |
 | Resources — all 22 links clickable | ✅ |
 | Resources — Favourite toggle persists | ✅ |
 | Resources — Completed toggle persists | ✅ |

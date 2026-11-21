@@ -2,36 +2,41 @@ import type { LucideIcon } from 'lucide-react'
 import {
   LayoutDashboard,
   BookOpenCheck,
+  BookOpenText,
   FlaskConical,
   FolderKanban,
   Award,
-  CalendarClock,
-  Briefcase,
   Library,
   NotebookPen,
   Settings,
+  UserRound,
+  Trophy,
+  Languages,
 } from 'lucide-react'
 
 export interface NavItem {
   label: string
   path: string
   icon: LucideIcon
+  group: 'Learning' | 'Build' | 'Career' | 'Account'
   /** Keyboard shortcut hint shown on hover / used by the command palette. */
   shortcut?: string
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', path: '/', icon: LayoutDashboard, shortcut: 'G D' },
-  { label: 'Learning Tracker', path: '/learning-tracker', icon: BookOpenCheck, shortcut: 'G L' },
-  { label: 'Labs', path: '/labs', icon: FlaskConical, shortcut: 'G A' },
-  { label: 'Projects', path: '/projects', icon: FolderKanban, shortcut: 'G P' },
-  { label: 'Certifications', path: '/certifications', icon: Award, shortcut: 'G C' },
-  { label: 'Planner', path: '/planner', icon: CalendarClock, shortcut: 'G N' },
-  { label: 'Job Tracker', path: '/job-tracker', icon: Briefcase, shortcut: 'G J' },
-  { label: 'Resources', path: '/resources', icon: Library, shortcut: 'G R' },
-  { label: 'Notes', path: '/notes', icon: NotebookPen, shortcut: 'G T' },
-  { label: 'Settings', path: '/settings', icon: Settings, shortcut: 'G S' },
+  { label: 'Overview', path: '/', icon: LayoutDashboard, group: 'Learning', shortcut: 'G D' },
+  { label: 'Learning Tracker', path: '/learning-tracker', icon: BookOpenCheck, group: 'Learning', shortcut: 'G L' },
+  { label: 'English for IT', path: '/learning-tracker/english-for-it', icon: Languages, group: 'Learning', shortcut: 'G E' },
+  { label: 'Learning Paths', path: '/learning-paths', icon: BookOpenText, group: 'Learning', shortcut: 'G M' },
+  { label: 'Labs', path: '/labs', icon: FlaskConical, group: 'Learning', shortcut: 'G A' },
+  { label: 'Projects', path: '/projects', icon: FolderKanban, group: 'Build', shortcut: 'G P' },
+  { label: 'Resources', path: '/resources', icon: Library, group: 'Build', shortcut: 'G R' },
+  { label: 'Notes', path: '/notes', icon: NotebookPen, group: 'Build', shortcut: 'G T' },
+  { label: 'Certifications', path: '/certifications', icon: Award, group: 'Career', shortcut: 'G C' },
+  { label: 'Leaderboard', path: '/leaderboard', icon: Trophy, group: 'Career', shortcut: 'G B' },
+  { label: 'Profile', path: '/profile', icon: UserRound, group: 'Account' },
+  { label: 'Settings', path: '/settings', icon: Settings, group: 'Account', shortcut: 'G S' },
 ]
 
 // Profile page (accessible via avatar click in topbar, not in main sidebar)
-export const PROFILE_NAV: NavItem = { label: 'Profile', path: '/profile', icon: LayoutDashboard }
+export const PROFILE_NAV: NavItem = { label: 'Profile', path: '/profile', icon: UserRound, group: 'Account' }

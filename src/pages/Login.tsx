@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Terminal } from 'lucide-react'
-import { FaGoogle, FaApple } from 'react-icons/fa'
-import { useAuth, GuestGuard } from '@/lib/auth'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, BookOpenCheck, FlaskConical, Target, LoaderCircle, Terminal } from 'lucide-react'
+import { FaApple, FaDiscord, FaGoogle } from 'react-icons/fa'
+import { GuestGuard, useAuth } from '@/lib/auth'
 import { ROADMAP_META } from '@/data/roadmap-meta'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { LanguageSwitch } from '@/components/shared/LanguageSwitch'
+import { useLocale } from '@/lib/locale'
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   oauth_init_failed: 'Could not start sign-in. Try again or use another provider.',
@@ -15,144 +17,65 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   invalid_provider: 'That sign-in provider is not supported.',
 }
 
-function resolveOAuthError(code: string | null): string | null {
-  if (!code) return null
-  return OAUTH_ERROR_MESSAGES[code] ?? 'Sign-in failed. Please try again.'
-}
-
 export function Login() {
-  const { signInWithGoogle, signInWithApple, isLoading, isProviderEnabled } = useAuth()
+  const { t } = useLocale()
+  const { signInWithGoogle, signInWithApple, signInWithDiscord, isLoading, authError } = useAuth()
   const [searchParams] = useSearchParams()
   const [actionError, setActionError] = useState<string | null>(null)
-  const [pendingProvider, setPendingProvider] = useState<'google' | 'apple' | null>(null)
+  const [pendingProvider, setPendingProvider] = useState<string | null>(null)
+  const reduceMotion = useReducedMotion()
   useDocumentTitle('Sign in')
 
-  const urlError = resolveOAuthError(searchParams.get('error'))
-  const appleEnabled = isProviderEnabled('apple')
+  const providers = [
+    { name: 'Google', icon: FaGoogle, signIn: signInWithGoogle },
+    { name: 'Apple', icon: FaApple, signIn: signInWithApple },
+    { name: 'Discord', icon: FaDiscord, signIn: signInWithDiscord },
+  ]
+  const errorCode = searchParams.get('error')
+  const displayError = actionError ?? (errorCode ? OAUTH_ERROR_MESSAGES[errorCode] ?? 'Sign-in failed. Please try again.' : authError)
 
-  async function handleGoogle() {
+  async function startSignIn(name: string, signIn: () => Promise<void>) {
     setActionError(null)
-    setPendingProvider('google')
+    setPendingProvider(name)
     try {
-      await signInWithGoogle()
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Google sign-in failed.')
+      await signIn()
+    } catch (error) {
+      const message = error && typeof error === 'object' && 'message' in error ? error.message : null
+      setActionError(typeof message === 'string' ? message : `${name} sign-in failed. Please try again.`)
       setPendingProvider(null)
     }
   }
-
-  async function handleApple() {
-    setActionError(null)
-    setPendingProvider('apple')
-    try {
-      await signInWithApple()
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Apple sign-in failed.')
-      setPendingProvider(null)
-    }
-  }
-
-  const displayError = actionError ?? urlError
-  const buttonsDisabled = isLoading || pendingProvider !== null
 
   return (
     <GuestGuard>
-      <div className="flex min-h-screen items-center justify-center bg-ink px-4">
-        <div className="pointer-events-none absolute left-1/2 top-1/3 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[100px]" />
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
-          className="relative z-10 w-full max-w-sm"
-        >
-          <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-surface-raised">
-              <Terminal size={26} className="text-accent-strong" />
-            </div>
-            <h1 className="font-display text-2xl font-semibold text-text-primary">
-              {ROADMAP_META.title}
-            </h1>
-            <p className="mt-2 text-sm text-text-muted">{ROADMAP_META.subtitle}</p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-            <h2 className="mb-1 font-display text-base font-semibold text-text-primary">
-              Sign in to your roadmap
-            </h2>
-            <p className="mb-6 text-xs text-text-muted">
-              Your progress syncs across every device automatically.
-            </p>
-
-            {displayError && (
-              <div
-                role="alert"
-                className="mb-4 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
-              >
-                {displayError}
-              </div>
-            )}
-
-            <div className="flex flex-col gap-3">
-              <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={buttonsDisabled}
-                aria-busy={pendingProvider === 'google'}
-                className="flex h-11 items-center justify-center gap-3 rounded-xl border border-border bg-surface-raised text-sm font-medium text-text-primary transition-colors hover:border-border-strong hover:bg-surface-hover disabled:opacity-50 active:scale-[0.98]"
-              >
-                <FaGoogle size={16} className="text-[#4285F4]" />
-                {pendingProvider === 'google' ? 'Redirecting…' : 'Continue with Google'}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleApple}
-                disabled={buttonsDisabled || !appleEnabled}
-                aria-busy={pendingProvider === 'apple'}
-                title={
-                  appleEnabled
-                    ? undefined
-                    : 'Apple Sign In requires configuration in the InsForge dashboard (see SETUP.md).'
-                }
-                className="flex h-11 items-center justify-center gap-3 rounded-xl border border-border bg-surface-raised text-sm font-medium text-text-primary transition-colors hover:border-border-strong hover:bg-surface-hover disabled:opacity-50 active:scale-[0.98]"
-              >
-                <FaApple size={18} className="text-text-primary" />
-                {pendingProvider === 'apple' ? 'Redirecting…' : 'Continue with Apple'}
-              </button>
-            </div>
-
-            {!appleEnabled && (
-              <p className="mt-3 text-[11px] leading-relaxed text-text-muted">
-                Apple Sign In is not enabled yet. An admin must configure Apple OAuth in the
-                InsForge dashboard before this button becomes active.
-              </p>
-            )}
-
-            <p className="mt-5 text-center text-[11px] leading-relaxed text-text-muted">
-              By signing in you agree that your progress is stored in InsForge's PostgreSQL
-              database and protected by row-level security.
-            </p>
-          </div>
-
-          <div className="mt-6 grid grid-cols-2 gap-2">
-            {[
-              { emoji: '🔄', label: 'Cross-device sync' },
-              { emoji: '🔒', label: 'Row-level security' },
-              { emoji: '📊', label: 'Real-time stats' },
-              { emoji: '🎯', label: '62 topics tracked' },
-            ].map(({ emoji, label }) => (
-              <div
-                key={label}
-                className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-muted"
-              >
-                <span>{emoji}</span>
-                {label}
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </div>
+      <main className="login-studio relative isolate flex min-h-svh flex-col overflow-hidden bg-black px-6 text-white sm:px-12">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="studio-light absolute inset-0" /><div className="tech-plane" />
+          <div className="tech-orbit"><span /></div><div className="tech-orbit tech-orbit-second"><span /></div>
+          {Array.from({length: 14}, (_, i) => <i key={i} className="tech-spark" style={{left: `${(i * 37 + 11) % 100}%`, top: `${(i * 23 + 6) % 100}%`, animationDelay: `${-i * .8}s`}} />)}
+        </div>
+        <header className="mx-auto flex w-full max-w-6xl items-center justify-between py-8"><span className="flex items-center gap-3 text-sm font-medium"><Terminal size={22} />{ROADMAP_META.title}</span><div className="flex items-center gap-4"><span className="hidden font-mono text-[10px] uppercase tracking-[.22em] text-neutral-500 sm:block">{t('Learn / Practice / Become')}</span><LanguageSwitch /></div></header>
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-14 py-12 md:flex-row md:items-center md:gap-16">
+          <motion.section className="min-w-0 flex-1" initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}>
+            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-2 font-mono text-[10px] uppercase tracking-[.18em]"><span className="tech-status size-1.5 rounded-full bg-white" />{t('A practical path into IT')}</p>
+            <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">{t('Build skills.')}<br /><span className="tech-title">{t('Prove what')}<br />{t('you can do.')}</span></h1>
+            <p className="mt-6 max-w-lg text-sm leading-7 text-neutral-400">{t('De los fundamentos a la práctica profesional. Aprende a tu ritmo, resuelve retos y construye una carrera con habilidades que puedes demostrar.')}</p>
+            <ol className="mt-8 space-y-5">{[
+              {icon: BookOpenCheck, title: 'Aprende los fundamentos', detail: 'Una ruta clara, desde tu primer concepto.'},
+              {icon: FlaskConical, title: 'Practica con propósito', detail: 'Convierte cada lección en experiencia.'},
+              {icon: Target, title: 'Haz visible tu progreso', detail: 'Cada paso te acerca a tu siguiente objetivo.'},
+            ].map(({icon: Icon, title, detail}, i) => <motion.li key={title} initial={reduceMotion ? false : {opacity: 0, x: -16}} animate={{opacity: 1, x: 0}} transition={{delay: .3 + i * .14, duration: .5}} className="tech-step group relative flex items-center gap-4"><span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/60 transition-colors group-hover:border-white/60"><Icon size={18} /></span><span><span className="block text-sm font-medium">{t(title)}</span><span className="mt-1 block text-xs text-neutral-500">{t(detail)}</span></span></motion.li>)}</ol>
+            <div className="mt-8 flex flex-wrap gap-5 border-t border-white/10 pt-5 font-mono text-[10px] text-neutral-500"><span>{t('5 NIVELES')}</span><span>{t('APRENDIZAJE GUIADO')}</span><span>{t('PRÁCTICA REAL')}</span></div>
+          </motion.section>
+          <motion.section aria-labelledby="sign-in-title" className="w-full md:w-[40%] md:shrink-0" initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15, duration: .8 }}>
+            <p className="mb-5 font-mono text-xs uppercase tracking-[.2em] text-neutral-500">{t('Acceso a tu espacio')}</p><h2 id="sign-in-title" className="text-2xl font-semibold tracking-tight">{t('Tu siguiente capítulo.')}</h2><p className="mt-3 text-sm leading-6 text-neutral-400">{t('Entra o crea tu cuenta con una de estas opciones.')}</p>
+            {displayError && <p role="alert" className="mt-5 border-l-2 border-white bg-white/5 p-3 text-sm text-neutral-300">{displayError}</p>}
+            <div className="mt-8 space-y-3">{providers.map(({name, icon: Icon, signIn}, index) => <motion.button key={name} type="button" onClick={() => void startSignIn(name, signIn)} disabled={isLoading || pendingProvider !== null} aria-busy={pendingProvider === name} initial={reduceMotion ? false : {opacity: 0, y: 12}} animate={{opacity: 1, y: 0}} transition={{delay: .25 + index * .1}} whileTap={reduceMotion ? undefined : {scale: .98}} className="luxury-access group relative flex min-h-20 w-full items-center gap-4 px-4 py-3 text-left"><span className="luxury-emblem"><Icon size={20} aria-hidden="true" /></span><span className="flex-1"><span className="mb-1 block text-[9px] uppercase tracking-[.2em] text-neutral-500">{t('Continuar con')}</span><span className="block text-sm font-medium tracking-wide">{pendingProvider === name ? `${t('Conectando con')} ${name}…` : name}</span></span>{pendingProvider === name ? <LoaderCircle size={16} className="motion-safe:animate-spin" /> : <ArrowRight size={16} className="text-neutral-500 transition-transform group-hover:translate-x-1" />}</motion.button>)}</div>
+            <p className="mt-6 text-xs leading-5 text-neutral-500">{t('Tu ruta, tus notas y tus avances. Todo en un mismo lugar.')}</p>
+          </motion.section>
+        </div>
+        <footer className="mx-auto flex w-full max-w-6xl justify-between border-t border-white/10 py-6 text-xs text-neutral-600"><span>© {new Date().getFullYear()} IT Career Roadmap by Javi Dev</span><span>{t('Un paso a la vez.')}</span></footer>
+      </main>
     </GuestGuard>
   )
 }

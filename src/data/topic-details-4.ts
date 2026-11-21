@@ -807,7 +807,21 @@ export const TOPIC_DETAILS_4: Partial<Record<string, Partial<Topic>>> = {
   },
 
   'english-for-it': {
-    overview: 'English for IT focuses on the specific vocabulary, writing conventions, and communication patterns used in international tech workplaces — writing clear tickets, joining English-language calls, and reading technical documentation fluently. For non-native speakers, this is often the difference-maker for remote and international IT roles.',
+    overview: 'A practical course for using English in IT support, software development, and cloud teams. Work through six units: technical vocabulary, reading documentation, code and Git language, bug reports, team communication, and technical interviews. Every unit uses real phrases and short tasks you can reuse at work.',
+    concepts: [
+      'Unit 1 · Core IT vocabulary: issue, incident, outage, latency, deployment, permission, dependency.',
+      'Unit 2 · Read documentation: prerequisites, configure, retrieve, deprecated, expected output, troubleshooting.',
+      'Unit 3 · Programming English: variable, parameter, return value, throw an error, handle an exception, edge case.',
+      'Unit 4 · Git and code review: commit, branch, merge, pull request, reproduce, refactor, regression.',
+      'Unit 5 · Tickets and meetings: impact, steps to reproduce, workaround, owner, blocker, next update.',
+      'Unit 6 · Explain your work: describe a design choice, debug aloud, summarize a project, and ask for clarification.',
+    ],
+    realExamples: [
+      'Code: “getUserById” names an action and its object. “x” hides meaning; “retryCount” tells the next developer what the value stores.',
+      'Commit: “Fix token refresh when the access token expires” is clearer than “Changes” because it states the action and condition.',
+      'Pull request: “What changed / Why / How to test” gives reviewers context and a reproducible verification path.',
+      'Support ticket: “After the 2.4.1 deployment, users in the EU receive HTTP 403 when exporting reports. Reproduced in Chrome; no workaround yet.” separates timing, impact, evidence, and status.',
+    ],
     checklist: [
       { id: 'c1', label: 'Comfortable reading official technical documentation in English', done: false },
       { id: 'c2', label: 'Know common IT/business email phrases and etiquette', done: false },
@@ -816,16 +830,21 @@ export const TOPIC_DETAILS_4: Partial<Record<string, Partial<Topic>>> = {
       { id: 'c5', label: 'Have practiced writing clear, concise ticket updates in English', done: false },
     ],
     documentationLinks: [
-      { id: 'bbc-learning-english', label: 'BBC Learning English', url: 'https://www.bbc.co.uk/learningenglish', type: 'course' },
+      { id: 'microsoft-style-guide', label: 'Microsoft Writing Style Guide', url: 'https://learn.microsoft.com/en-us/style-guide/welcome/', type: 'documentation' },
+      { id: 'github-writing', label: 'GitHub Docs · Writing on GitHub', url: 'https://docs.github.com/en/get-started/writing-on-github', type: 'documentation' },
+      { id: 'mdn-glossary', label: 'MDN · Web technology glossary', url: 'https://developer.mozilla.org/en-US/docs/Glossary', type: 'documentation' },
     ],
     practiceLinks: [
-      { id: 'p1', label: 'freeCodeCamp — technical English/writing resources', url: 'https://www.freecodecamp.org/', type: 'course' },
-      { id: 'p2', label: 'Exercism (English documentation practice while coding)', url: 'https://exercism.org/', type: 'article' },
+      { id: 'p1', label: 'freeCodeCamp — free coding courses and documentation practice', url: 'https://www.freecodecamp.org/', type: 'course' },
+      { id: 'p2', label: 'Exercism — practice programming with English instructions', url: 'https://exercism.org/', type: 'course' },
     ],
     miniProjects: [
-      'Rewrite 5 of your own ticket notes in clearer, more professional English',
-      'Record yourself explaining a technical topic in English and review it for clarity',
-      'Read one page of official documentation (e.g. docs.docker.com) daily and summarize it in your own words',
+      'Write a clear bug report in English with expected behavior, actual behavior, steps to reproduce, and environment.',
+      'Improve five variable or function names and explain why each new name is more precise.',
+      'Write three Git commit messages and a pull request description for a small change in a practice repository.',
+      'Read an official API or programming guide and write a five-sentence summary using its key terms.',
+      'Give a two-minute English walkthrough of a project: goal, architecture, challenge, and result.',
+      'Practice a stand-up update: what you completed, what you are doing next, and any blocker.',
     ],
     interviewQuestions: [
       'How do you handle a technical call when you don\'t understand a word or phrase?',

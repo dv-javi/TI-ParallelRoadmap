@@ -20,6 +20,28 @@ Add the same variables to your Vercel project settings for production builds.
 npx @insforge/cli db migrations up --all
 ```
 
+The additive `20261119000004_placement-assessments.sql` migration stores each
+learner's placement attempt with owner-only read/insert access. Apply migrations
+to a schema-only InsForge branch first, then promote through the reviewed CLI
+branch workflow before enabling the onboarding gate in production.
+
+The learning-path catalog uses the existing `topics` rows and owner-only
+progress policies, so this phase adds no database migration. The placement
+migration above is still required by onboarding and its dashboard recommendation.
+
+Phase 3 adds `20261119000005_profile_appearance.sql` for private avatar keys,
+accent preferences and owner-only profile-avatar object policies. Create the
+private bucket on a schema-only InsForge branch, review/promote the branch,
+then apply pending migrations:
+
+```bash
+npx -y @insforge/cli storage create-bucket profile-avatars --private
+npx -y @insforge/cli db migrations up --all
+```
+
+Avatar files are private and shown with short-lived signed URLs. The profile
+screen accepts JPEG, PNG and WebP images up to 5 MB.
+
 ## 4. Configure auth redirect URLs in InsForge
 Apply the project auth config (includes production callback URL):
 
@@ -47,7 +69,9 @@ npm run dev
 ## First login
 Sign in with Google or Apple. The app automatically seeds your 62 topics,
 8 labs, 10 projects, 8 certifications, and 22 resources into InsForge.
-Every stat starts at zero and updates in real time as you make progress.
+Every stat starts at zero and updates in real time as you make progress. New
+accounts complete a short Spanish placement assessment before opening the
+dashboard; existing accounts should complete it once after the migration.
 
 ## Authentication architecture
 
@@ -63,3 +87,4 @@ Production auth uses InsForge's **SSR cookie pattern** so sessions survive mobil
 The browser client (`createBrowserClient`) reads the access-token cookie and refreshes through the same-origin `/api/auth/refresh` route. This avoids mobile Safari blocking InsForge's cross-origin refresh cookie.
 
 Local development uses the direct browser SDK (`createClient`) with `/auth/callback`.
+Local development uses the InsForge browser SDK and requires the same configured `VITE_INSFORGE_URL` and `VITE_INSFORGE_ANON_KEY` values used by the application.

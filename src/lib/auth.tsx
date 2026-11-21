@@ -16,7 +16,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { insforge, devAuth, getOAuthRedirectUrl, useServerAuthRoutes } from '@/lib/insforge'
+import { insforge, getOAuthRedirectUrl, useServerAuthRoutes } from '@/lib/insforge'
 import { PageLoader } from '@/components/shared/PageLoader'
 import type { UserSchema } from '@insforge/sdk'
 
@@ -28,10 +28,12 @@ interface AuthState {
   isLoading: boolean
   isAuthenticated: boolean
   oauthProviders: string[]
+  authError: string | null
 }
 
 interface AuthContextValue extends AuthState {
   signInWithGoogle: () => Promise<void>
+  signInWithDiscord: () => Promise<void>
   signInWithApple: () => Promise<void>
   signOut: () => Promise<void>
   refreshUser: () => Promise<void>
@@ -108,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: true,
     isAuthenticated: false,
     oauthProviders: [],
+    authError: null,
   })
 
   const restoreInFlight = useRef<Promise<void> | null>(null)
@@ -118,7 +121,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const task = (async () => {
-      const { user, error } = await restoreSession()
+      let restored: Awaited<ReturnType<typeof restoreSession>>
+      try { restored = await restoreSession() } catch {
+        setState((prev) => ({ ...prev, user: null, isLoading: false, isAuthenticated: false,
+          authError: 'Could not reach InsForge. Check the configured project URL and backend availability.' }))
+        return
+      }
+      const { user, error } = restored
 
       if (isAuthFailure(error) || !user) {
         setState((prev) => ({
@@ -126,22 +135,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           user: null,
           isLoading: false,
           isAuthenticated: false,
+          authError: null,
         }))
         return
       }
 
-      setState((prev) => ({
-        ...prev,
-        user,
-        isLoading: false,
-        isAuthenticated: true,
-      }))
-
-      await insforge.database.rpc('upsert_user_profile', {
-        p_user_id: user.id,
-        p_name: user.profile?.name ?? null,
-        p_avatar_url: user.profile?.avatar_url ?? null,
-      })
+      // Only initialize missing rows: the older RPC updates provider fields on
+      // conflict, which can overwrite a user's saved name or uploaded avatar.
+      try {
+        const { data: profile, error } = await insforge.database.from('user_profiles')
+          .select('id').eq('id', user.id).maybeSingle()
+        if (!error && !profile) {
+          await insforge.database.rpc('upsert_user_profile', {
+            p_user_id: user.id,
+            p_name: user.profile?.name ?? null,
+            p_avatar_url: user.profile?.avatar_url ?? null,
+          })
+        }
+      } finally {
+        setState((prev) => ({
+          ...prev,
+          user,
+          isLoading: false,
+          isAuthenticated: true,
+          authError: null,
+        }))
+      }
     })()
 
     restoreInFlight.current = task
@@ -162,12 +181,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await refreshUser()
       if (cancelled) return
 
-      const { data } = await insforge.auth.getPublicAuthConfig()
-      if (!cancelled) {
+      try {
+        const { data } = await insforge.auth.getPublicAuthConfig()
+        if (!cancelled) {
         setState((prev) => ({
           ...prev,
           oauthProviders: data?.oAuthProviders ?? [],
+          authError: null,
         }))
+        }
+      } catch {
+        if (!cancelled) setState((prev) => ({ ...prev, authError: 'Could not reach InsForge to load sign-in options.' }))
       }
     }
 
@@ -180,18 +204,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const redirectUrl = getOAuthRedirectUrl()
 
-  const startOAuth = useCallback(async (provider: 'google' | 'apple') => {
+  const startOAuth = useCallback(async (provider: 'google' | 'discord' | 'apple') => {
     if (useServerAuthRoutes) {
       window.location.assign(`/api/auth/oauth/${provider}`)
       return
     }
 
-    const options =
-      provider === 'google'
-        ? { redirectTo: redirectUrl, additionalParams: { prompt: 'select_account' } }
-        : { redirectTo: redirectUrl }
+    const options = provider === 'google'
+      ? { redirectTo: redirectUrl, additionalParams: { prompt: 'select_account' } }
+      : { redirectTo: redirectUrl }
 
-    const { error } = await devAuth.signInWithOAuth(provider, options)
+    const { error } = await insforge.auth.signInWithOAuth(provider, options)
     if (error) throw error
   }, [redirectUrl])
 
@@ -199,14 +222,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await startOAuth('google')
   }, [startOAuth])
 
+  const signInWithDiscord = useCallback(async () => {
+    await startOAuth('discord')
+  }, [startOAuth])
+
   const signInWithApple = useCallback(async () => {
-    if (!state.oauthProviders.includes('apple')) {
-      throw new Error(
-        'Apple Sign In is not enabled for this project. Configure it in the InsForge dashboard.'
-      )
-    }
     await startOAuth('apple')
-  }, [startOAuth, state.oauthProviders])
+  }, [startOAuth])
 
   const signOut = useCallback(async () => {
     if (useServerAuthRoutes) {
@@ -216,7 +238,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         headers: { Accept: 'application/json' },
       })
     } else {
-      await devAuth.signOut()
+      await insforge.auth.signOut()
     }
 
     insforge.setAccessToken(null)
@@ -238,6 +260,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         ...state,
         signInWithGoogle,
+        signInWithDiscord,
         signInWithApple,
         signOut,
         refreshUser,

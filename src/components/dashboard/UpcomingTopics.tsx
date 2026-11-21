@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom'
 import { Clock } from 'lucide-react'
 import type { Topic } from '@/types'
 import { CategoryBadge, PriorityBadge } from '@/components/shared/badges'
+import { useLocale } from '@/lib/locale'
 
 export function UpcomingTopics({ topics }: { topics: Topic[] }) {
+  const { t } = useLocale()
   if (topics.length === 0) {
-    return <p className="py-6 text-center text-sm text-text-muted">Everything is completed. 🎉</p>
+    return <p className="py-6 text-center text-sm text-text-muted">{t('Everything is completed. 🎉')}</p>
   }
 
   return (
