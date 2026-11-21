@@ -155,13 +155,13 @@ export function Notes() {
                   <span className="text-[10px] text-text-muted">{formatRelative(note.updatedAt)}</span>
                 <div className="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                     <button aria-label={note.pinned ? 'Unpin note' : 'Pin note'} onClick={() => updateNoteMut.mutate({ id: note.id, pinned: !note.pinned })} title={note.pinned ? 'Unpin' : 'Pin'}
-                      className={cn('rounded p-1 hover:bg-surface-hover', note.pinned ? 'text-warning' : 'text-text-muted')}>
+                      className={cn('rounded p-1 pointer-coarse:p-3.5 hover:bg-surface-hover', note.pinned ? 'text-warning' : 'text-text-muted')}>
                       <Pin size={12} />
                     </button>
-                    <button aria-label={`Edit ${note.title}`} onClick={() => openEdit(note)} className="rounded p-1 text-text-muted hover:text-text-primary hover:bg-surface-hover">
+                    <button aria-label={`Edit ${note.title}`} onClick={() => openEdit(note)} className="rounded p-1 pointer-coarse:p-3.5 text-text-muted hover:text-text-primary hover:bg-surface-hover">
                       <PenLine size={12} />
                     </button>
-                    <button aria-label={`Delete ${note.title}`} onClick={() => setDeleteTarget(note)} className="rounded p-1 text-text-muted hover:text-danger hover:bg-danger-soft">
+                    <button aria-label={`Delete ${note.title}`} onClick={() => setDeleteTarget(note)} className="rounded p-1 pointer-coarse:p-3.5 text-text-muted hover:text-danger hover:bg-danger-soft">
                       <Trash2 size={12} />
                     </button>
                   </div>

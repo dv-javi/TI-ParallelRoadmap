@@ -56,7 +56,7 @@ export function WelcomeTour({ userId }: { userId: string }) {
   const focusRect = overviewRect ?? target
   const style = target ? { top: Math.min(Math.max(target.top + 16, 16), window.innerHeight - 220), left: Math.min(Math.max(target.right - 356, 16), window.innerWidth - 356) } : { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }
   return <>
-    <button type="button" onClick={() => move(0)} className="inline-flex items-center gap-2 text-xs text-text-secondary hover:text-white"><CircleHelp size={14} />{t('Guía rápida')}</button>
+    <button type="button" onClick={() => move(0)} className="inline-flex items-center gap-2 text-xs text-text-secondary hover:text-white pointer-coarse:py-3"><CircleHelp size={14} />{t('Guía rápida')}</button>
     {step !== null && <div className="fixed inset-0 z-[100]" onClick={close}>
       {focusRect ? <>
         <div className="fixed inset-x-0 top-0 bg-black/78 backdrop-blur-[2px]" style={{height:Math.max(0,focusRect.top-12)}} />

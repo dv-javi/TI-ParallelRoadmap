@@ -114,7 +114,7 @@ export function Labs() {
                 <motion.tr key={lab.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                   transition={{ delay: i * 0.02 }} className="group hover:bg-surface-hover">
                   <td className="px-4 py-3">
-                    <button aria-label={`Status: ${lab.status}. Click to advance`} onClick={() => setLabStatusMut.mutate({ id: lab.id, status: CYCLE[lab.status] })} className="rounded p-1 hover:bg-surface-hover">
+                    <button aria-label={`Status: ${lab.status}. Click to advance`} onClick={() => setLabStatusMut.mutate({ id: lab.id, status: CYCLE[lab.status] })} className="rounded p-1 pointer-coarse:p-3 hover:bg-surface-hover">
                       {lab.status === 'completed' ? <CheckCircle2 size={18} className="text-success" /> :
                        lab.status === 'in-progress' ? <PlayCircle size={18} className="text-info" /> :
                        <Circle size={18} className="text-text-muted" />}
@@ -128,8 +128,8 @@ export function Labs() {
                   <td className="max-w-[200px] px-4 py-3 text-xs text-text-muted truncate">{lab.notes || '—'}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-                      <button aria-label={`Edit ${lab.name}`} onClick={() => openEdit(lab)} className="rounded p-1 text-text-muted hover:text-text-primary hover:bg-surface-hover"><Pencil size={14} /></button>
-                      <button aria-label={`Delete ${lab.name}`} onClick={() => setDeleteTarget(lab)} className="rounded p-1 text-text-muted hover:text-danger hover:bg-danger-soft"><Trash2 size={14} /></button>
+                      <button aria-label={`Edit ${lab.name}`} onClick={() => openEdit(lab)} className="rounded p-1 pointer-coarse:p-3.5 text-text-muted hover:text-text-primary hover:bg-surface-hover"><Pencil size={14} /></button>
+                      <button aria-label={`Delete ${lab.name}`} onClick={() => setDeleteTarget(lab)} className="rounded p-1 pointer-coarse:p-3.5 text-text-muted hover:text-danger hover:bg-danger-soft"><Trash2 size={14} /></button>
                     </div>
                   </td>
                 </motion.tr>

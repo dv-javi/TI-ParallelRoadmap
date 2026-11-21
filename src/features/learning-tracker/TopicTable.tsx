@@ -37,7 +37,7 @@ function StatusToggle({ status, onToggle }: { status: ItemStatus; onToggle: () =
         onToggle()
       }}
       aria-label={`Status: ${status}. Click to advance`}
-      className="flex items-center justify-center rounded-md p-1 transition-colors hover:bg-surface-hover active:scale-95"
+      className="flex items-center justify-center rounded-md p-1 pointer-coarse:p-3 transition-colors hover:bg-surface-hover active:scale-95"
     >
       {status === 'completed' && <CheckCircle2 size={18} className="text-success" />}
       {status === 'in-progress' && <PlayCircle size={18} className="text-info" />}

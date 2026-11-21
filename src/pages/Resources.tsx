@@ -60,12 +60,12 @@ export function Resources() {
       {/* Tag pills */}
       <div className="flex flex-wrap gap-1.5">
         <button onClick={() => setActiveTag('')}
-          className={cn('rounded-full border px-2.5 py-0.5 text-xs transition-colors',
+          className={cn('rounded-full border px-2.5 py-0.5 pointer-coarse:py-2 text-xs transition-colors',
             !activeTag ? 'border-accent bg-accent-soft text-accent-strong' : 'border-border text-text-muted hover:text-text-secondary')}>
           {t("All")}</button>
         {allTags.map((tag) => (
           <button key={tag} onClick={() => setActiveTag(activeTag === tag ? '' : tag)}
-            className={cn('rounded-full border px-2.5 py-0.5 text-xs transition-colors',
+            className={cn('rounded-full border px-2.5 py-0.5 pointer-coarse:py-2 text-xs transition-colors',
               activeTag === tag ? 'border-accent bg-accent-soft text-accent-strong' : 'border-border text-text-muted hover:text-text-secondary')}>
             {tag}
           </button>
@@ -96,14 +96,18 @@ export function Resources() {
                   </a>
                   <div className="flex shrink-0 items-center gap-1">
                     <button onClick={() => updateResourceMut.mutate({ id: resource.id, favorited: !resource.favorited })}
-                      title={resource.favorited ? 'Remove from favourites' : 'Add to favourites'}
-                      className={cn('rounded p-1 transition-colors hover:bg-surface-hover',
+                      title={t(resource.favorited ? 'Remove from favourites' : 'Add to favourites')}
+                      aria-label={t(resource.favorited ? 'Remove from favourites' : 'Add to favourites')}
+                      aria-pressed={resource.favorited}
+                      className={cn('rounded p-1 pointer-coarse:p-3.5 transition-colors hover:bg-surface-hover',
                         resource.favorited ? 'text-danger' : 'text-text-muted')}>
                       <Heart size={13} fill={resource.favorited ? 'currentColor' : 'none'} />
                     </button>
                     <button onClick={() => updateResourceMut.mutate({ id: resource.id, completed: !resource.completed })}
-                      title={resource.completed ? 'Mark as not completed' : 'Mark as completed'}
-                      className={cn('rounded p-1 transition-colors hover:bg-surface-hover',
+                      title={t(resource.completed ? 'Mark as not completed' : 'Mark as completed')}
+                      aria-label={t(resource.completed ? 'Mark as not completed' : 'Mark as completed')}
+                      aria-pressed={resource.completed}
+                      className={cn('rounded p-1 pointer-coarse:p-3.5 transition-colors hover:bg-surface-hover',
                         resource.completed ? 'text-success' : 'text-text-muted')}>
                       <CheckCircle size={13} fill={resource.completed ? 'currentColor' : 'none'} />
                     </button>
