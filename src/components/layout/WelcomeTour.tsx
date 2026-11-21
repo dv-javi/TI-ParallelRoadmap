@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CircleHelp } from 'lucide-react'
 import { useLocale } from '@/lib/locale'
+import { PLAY_TOUR_EVENT } from '@/lib/play-tour'
 
 const steps = [
   { title: 'Overview', text: 'Tu avance y la próxima lección, en un vistazo.', selector: '[data-tour="overview-page"]', to: '/' },
@@ -10,9 +11,20 @@ const steps = [
   { title: 'Progreso', text: 'Tu avance se actualiza al completar lecciones y objetivos.', selector: '[data-tour="progress"]', to: '/' },
 ]
 
-export function WelcomeTour(_props: { userId: string }) {
+// shortcut: "seen" lives in this browser only, so a new device shows the tour once more; move to user_profiles if that matters.
+const seenKey = (userId: string) => `it-roadmap-tour-seen:${userId}`
+function hasSeenTour(userId: string): boolean {
+  try { return localStorage.getItem(seenKey(userId)) !== null } catch { return false }
+}
+
+export function WelcomeTour({ userId }: { userId: string }) {
   const { t } = useLocale()
-  const [step, setStep] = useState<number | null>(0)
+  const [step, setStep] = useState<number | null>(() => (hasSeenTour(userId) ? null : 0))
+  // Mark as seen once it has been shown, so a reload never auto-opens it again.
+  useEffect(() => {
+    if (step === null) return
+    try { localStorage.setItem(seenKey(userId), '1') } catch { /* Storage unavailable: tour may show again next visit. */ }
+  }, [step, userId])
   const location = useLocation()
   const navigate = useNavigate()
   const [target, setTarget] = useState<DOMRect | null>(null)
@@ -32,6 +44,13 @@ export function WelcomeTour(_props: { userId: string }) {
   }, [step, location.pathname, navigate])
   const close = () => setStep(null)
   const move = (next: number) => { setTarget(null); setStep(next); if (location.pathname !== steps[next].to) navigate(steps[next].to) }
+  const moveRef = useRef(move)
+  useEffect(() => { moveRef.current = move })
+  useEffect(() => {
+    const play = () => moveRef.current(0)
+    document.addEventListener(PLAY_TOUR_EVENT, play)
+    return () => document.removeEventListener(PLAY_TOUR_EVENT, play)
+  }, [])
   const current = step === null ? null : steps[step]
   const overviewRect = step === 0 ? { left: Math.max(16, (window.innerWidth - Math.min(1176, window.innerWidth - 32)) / 2), top: Math.max(16, (window.innerHeight - Math.min(800, window.innerHeight - 32)) / 2), width: Math.min(1176, window.innerWidth - 32), height: Math.min(800, window.innerHeight - 32), right: Math.max(16, (window.innerWidth - Math.min(1176, window.innerWidth - 32)) / 2) + Math.min(1176, window.innerWidth - 32), bottom: Math.max(16, (window.innerHeight - Math.min(800, window.innerHeight - 32)) / 2) + Math.min(800, window.innerHeight - 32) } : null
   const focusRect = overviewRect ?? target

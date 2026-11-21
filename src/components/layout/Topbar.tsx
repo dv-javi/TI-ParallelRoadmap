@@ -1,7 +1,8 @@
 import { useLocation, Link } from 'react-router-dom'
-import { ChevronRight, Flame, Search } from 'lucide-react'
+import { ChevronRight, CirclePlay, Flame, Search } from 'lucide-react'
 import { NAV_ITEMS } from './nav-items'
 import { dispatchOpenCommandPalette } from '@/lib/open-command-palette'
+import { dispatchPlayTour } from '@/lib/play-tour'
 import { useUserStats } from '@/lib/data-hooks'
 import { useLocale } from '@/lib/locale'
 import { LanguageSwitch } from '@/components/shared/LanguageSwitch'
@@ -28,6 +29,15 @@ export function Topbar() {
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={dispatchPlayTour}
+          aria-label={t('Play Tutorial')}
+          className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-raised px-2.5 text-sm text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary sm:px-3"
+        >
+          <CirclePlay size={15} aria-hidden />
+          <span className="hidden md:inline">{t('Play Tutorial')}</span>
+        </button>
         <LanguageSwitch />
         <button
           type="button"

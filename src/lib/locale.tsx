@@ -377,6 +377,7 @@ const pairs: Record<string, string> = Object.fromEntries([
   ["Periodo de actividad", "Activity period"],
   ["Guía rápida", "Quick guide"],
   ["Paso", "Step"],
+  ["Play Tutorial", "Ver tutorial"],
   ["de", "of"],
   ["Focus planner", "Planificador de concentración"],
   ["Focus", "Concentración"],
