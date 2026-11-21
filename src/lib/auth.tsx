@@ -16,7 +16,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { insforge, getOAuthRedirectUrl, useServerAuthRoutes } from '@/lib/insforge'
+import { insforge, directAuth, getOAuthRedirectUrl, useServerAuthRoutes } from '@/lib/insforge'
 import { PageLoader } from '@/components/shared/PageLoader'
 import type { UserSchema } from '@insforge/sdk'
 
@@ -205,7 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const redirectUrl = getOAuthRedirectUrl()
 
   const startOAuth = useCallback(async (provider: 'google' | 'discord' | 'apple') => {
-    if (useServerAuthRoutes) {
+    if (useServerAuthRoutes || !directAuth) {
       window.location.assign(`/api/auth/oauth/${provider}`)
       return
     }
@@ -214,7 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ? { redirectTo: redirectUrl, additionalParams: { prompt: 'select_account' } }
       : { redirectTo: redirectUrl }
 
-    const { error } = await insforge.auth.signInWithOAuth(provider, options)
+    const { error } = await directAuth.signInWithOAuth(provider, options)
     if (error) throw error
   }, [redirectUrl])
 
@@ -231,14 +231,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [startOAuth])
 
   const signOut = useCallback(async () => {
-    if (useServerAuthRoutes) {
+    if (useServerAuthRoutes || !directAuth) {
       await fetch('/api/auth/logout', {
         method: 'POST',
         credentials: 'include',
         headers: { Accept: 'application/json' },
       })
     } else {
-      await insforge.auth.signOut()
+      await directAuth.signOut()
     }
 
     insforge.setAccessToken(null)

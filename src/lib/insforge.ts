@@ -13,9 +13,11 @@ const anonKey = import.meta.env.VITE_INSFORGE_ANON_KEY
 if (!baseUrl || !anonKey) throw new Error('VITE_INSFORGE_URL and VITE_INSFORGE_ANON_KEY must be configured.')
 
 const clientConfig = { baseUrl, anonKey }
-export const insforge = import.meta.env.PROD
-  ? createBrowserClient(clientConfig)
-  : createClient(clientConfig)
+const devClient = import.meta.env.PROD ? null : createClient(clientConfig)
+export const insforge = devClient ?? createBrowserClient(clientConfig)
+
+/** Full auth API (OAuth, sign-out): dev only — the production browser client doesn't expose it. */
+export const directAuth = devClient?.auth
 
 /** Production OAuth and session refresh go through Vercel auth routes. */
 export const useServerAuthRoutes = import.meta.env.PROD

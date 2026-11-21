@@ -30,7 +30,7 @@ import {
   toCertificationRow,
   toResourceRow,
 } from '@/lib/db-mapper'
-import type { Lab, Project, Certification, Note, ResourceItem, Topic } from '@/types'
+import type { Lab, Project, Certification, Note, ResourceItem } from '@/types'
 import { useEffect } from 'react'
 import { applyAccent } from '@/lib/theme'
 

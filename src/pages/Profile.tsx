@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Camera, Save, Trophy, Flame, BookOpenCheck, Zap, Pencil, LockKeyhole, Award } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
-import { useUserProfile, useUserStats, type UserProfile } from '@/lib/data-hooks'
+import { useUserProfile, useUserStats } from '@/lib/data-hooks'
 import { insforge } from '@/lib/insforge'
 import { useQueryClient } from '@tanstack/react-query'
 import { UserAvatar } from '@/components/shared/UserAvatar'
@@ -47,7 +47,6 @@ export function Profile() {
   const xp      = stats?.total_xp ?? 0
   const lvl     = levelFromXP(xp)
   const pct     = Math.round((lvl.xpIntoLevel / lvl.xpForNextLevel) * 100)
-  const emptyProfile: UserProfile = { id: user?.id ?? '', display_name: (user?.profile?.name as string | undefined) ?? '', avatar_url: null, avatar_key: null, accent_color: DEFAULT_ACCENT }
   const handleSave = async () => {
     if (!user) return
     setSaving(true)
