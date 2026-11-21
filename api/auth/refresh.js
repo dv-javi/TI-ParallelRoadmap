@@ -10,5 +10,5 @@ async function handler(request) {
   return POST(request)
 }
 
-// Web Request\/Response handler (a plain default function gets the legacy Node req\/res).
+// Web Request/Response handler (a plain default function gets the legacy Node req/res).
 export default { fetch: handler }

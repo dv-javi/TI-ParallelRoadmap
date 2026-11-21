@@ -29,7 +29,7 @@ The learning-path catalog uses the existing `topics` rows and owner-only
 progress policies, so this phase adds no database migration. The placement
 migration above is still required by onboarding and its dashboard recommendation.
 
-Phase 3 adds `20261119000005_profile_appearance.sql` for private avatar keys,
+Phase 3 adds `20261119000005_profile-appearance.sql` for private avatar keys,
 accent preferences and owner-only profile-avatar object policies. Create the
 private bucket on a schema-only InsForge branch, review/promote the branch,
 then apply pending migrations:

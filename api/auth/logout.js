@@ -28,5 +28,5 @@ async function handler(request) {
   return new Response(JSON.stringify({ ok: true }), { status: 200, headers })
 }
 
-// Web Request\/Response handler (a plain default function gets the legacy Node req\/res).
+// Web Request/Response handler (a plain default function gets the legacy Node req/res).
 export default { fetch: handler }

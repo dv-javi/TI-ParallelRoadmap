@@ -43,20 +43,20 @@ DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'profile_avatars_owner_select') THEN
     CREATE POLICY profile_avatars_owner_select ON storage.objects FOR SELECT TO authenticated
-      USING (bucket_id = (SELECT id FROM storage.buckets WHERE name = 'profile-avatars') AND uploaded_by = (SELECT auth.jwt() ->> 'sub'));
+      USING (bucket = 'profile-avatars' AND uploaded_by = (SELECT auth.jwt() ->> 'sub'));
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'profile_avatars_owner_insert') THEN
     CREATE POLICY profile_avatars_owner_insert ON storage.objects FOR INSERT TO authenticated
-      WITH CHECK (bucket_id = (SELECT id FROM storage.buckets WHERE name = 'profile-avatars') AND uploaded_by = (SELECT auth.jwt() ->> 'sub'));
+      WITH CHECK (bucket = 'profile-avatars' AND uploaded_by = (SELECT auth.jwt() ->> 'sub'));
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'profile_avatars_owner_update') THEN
     CREATE POLICY profile_avatars_owner_update ON storage.objects FOR UPDATE TO authenticated
-      USING (bucket_id = (SELECT id FROM storage.buckets WHERE name = 'profile-avatars') AND uploaded_by = (SELECT auth.jwt() ->> 'sub'))
-      WITH CHECK (bucket_id = (SELECT id FROM storage.buckets WHERE name = 'profile-avatars') AND uploaded_by = (SELECT auth.jwt() ->> 'sub'));
+      USING (bucket = 'profile-avatars' AND uploaded_by = (SELECT auth.jwt() ->> 'sub'))
+      WITH CHECK (bucket = 'profile-avatars' AND uploaded_by = (SELECT auth.jwt() ->> 'sub'));
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'profile_avatars_owner_delete') THEN
     CREATE POLICY profile_avatars_owner_delete ON storage.objects FOR DELETE TO authenticated
-      USING (bucket_id = (SELECT id FROM storage.buckets WHERE name = 'profile-avatars') AND uploaded_by = (SELECT auth.jwt() ->> 'sub'));
+      USING (bucket = 'profile-avatars' AND uploaded_by = (SELECT auth.jwt() ->> 'sub'));
   END IF;
 END;
 $$;
