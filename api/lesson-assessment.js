@@ -36,7 +36,7 @@ async function callModel(system, prompt, maxTokens) {
   return parseModelJson(content)
 }
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405)
   const origin = request.headers.get('origin')
   if (origin && new URL(origin).origin !== new URL(request.url).origin) return json({ error: 'Forbidden.' }, 403)
@@ -103,3 +103,6 @@ export default async function handler(request) {
     return json({ error: 'Could not complete the AI assessment. Try again later.' }, 502)
   }
 }
+
+// Web Request\/Response handler (a plain default function gets the legacy Node req\/res).
+export default { fetch: handler }

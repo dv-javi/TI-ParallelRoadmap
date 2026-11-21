@@ -4,7 +4,7 @@ import { createRequestCookies, createResponseCookies, setPkceVerifierCookie } fr
 
 const BUILTIN_PROVIDERS = new Set(['google', 'github', 'apple', 'microsoft', 'discord', 'linkedin'])
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'GET') {
     return new Response('Method Not Allowed', { status: 405 })
   }
@@ -45,3 +45,6 @@ export default async function handler(request) {
   headers.set('Location', data.url)
   return new Response(null, { status: 302, headers })
 }
+
+// Web Request\/Response handler (a plain default function gets the legacy Node req\/res).
+export default { fetch: handler }

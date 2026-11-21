@@ -7,7 +7,7 @@ import {
   PKCE_VERIFIER_COOKIE,
 } from '../_lib/cookies.js'
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'GET') {
     return new Response('Method Not Allowed', { status: 405 })
   }
@@ -48,3 +48,6 @@ export default async function handler(request) {
   headers.set('Location', `${appUrl}/`)
   return new Response(null, { status: 302, headers })
 }
+
+// Web Request\/Response handler (a plain default function gets the legacy Node req\/res).
+export default { fetch: handler }
