@@ -7,13 +7,11 @@ import {
   Circle,
   Clock,
   BookOpen,
-  Code2,
   Link2,
   Video,
   GraduationCap,
   HelpCircle,
   ClipboardList,
-  Lightbulb,
   Terminal,
   Trophy,
   Dumbbell,
@@ -139,6 +137,22 @@ export function TopicDetail() {
         }}
       />
 
+      {(lessonGuide || topic.theory || workedExample || topic.concepts.length > 0 || topic.realExamples.length > 0) && (
+        <Card>
+          <CardHeader>
+            <p className="text-[10px] font-medium uppercase tracking-[.2em] text-accent-strong">{language === 'es' ? 'LECCIÓN · CONCEPTO Y APLICACIÓN' : 'LESSON · CONCEPT AND APPLICATION'}</p>
+            <CardTitle className="mt-1 text-xl">{language === 'es' ? 'Aprende el tema' : 'Learn the topic'}: {t(topic.title)}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {lessonGuide && <section><h2 className="mb-2 text-sm font-semibold text-text-primary">{language === 'es' ? 'La idea principal' : 'The core idea'}</h2><p className="whitespace-pre-line text-sm leading-7 text-text-secondary">{lessonGuide}</p></section>}
+            {topic.theory && <section><h2 className="mb-2 text-sm font-semibold text-text-primary">{language === 'es' ? 'Cómo funciona' : 'How it works'}</h2><p className="whitespace-pre-line text-sm leading-7 text-text-secondary">{t(topic.theory)}</p></section>}
+            {workedExample && <section className="rounded-xl border border-border bg-ink p-4"><h2 className="mb-2 text-sm font-semibold text-text-primary">{language === 'es' ? 'Ejemplo aplicado' : 'Worked example'}</h2><p className="whitespace-pre-line text-sm leading-7 text-text-secondary">{workedExample}</p></section>}
+            {topic.concepts.length > 0 && <section><h2 className="mb-3 text-sm font-semibold text-text-primary">{language === 'es' ? 'Conceptos que debes dominar' : 'Concepts to master'}</h2><ul className="grid gap-2 sm:grid-cols-2">{topic.concepts.map((concept, index) => <li key={`${index}-${concept}`} className="flex items-start gap-2 rounded-lg border border-border/70 bg-ink/60 p-3 text-sm leading-relaxed text-text-secondary"><span className="font-mono-tabular text-xs text-accent-strong">{String(index + 1).padStart(2, '0')}</span>{t(concept)}</li>)}</ul></section>}
+            {topic.realExamples.length > 0 && <section><h2 className="mb-3 text-sm font-semibold text-text-primary">{language === 'es' ? 'Ejemplos del mundo real' : 'Real-world examples'}</h2><ul className="space-y-2">{topic.realExamples.map((example, index) => <li key={`${index}-${example}`} className="flex items-start gap-2.5 text-sm leading-relaxed text-text-secondary"><span className="mt-0.5 text-accent-strong">↳</span>{t(example)}</li>)}</ul></section>}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Topic hero */}
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-6">
         <div className="flex flex-1 flex-col gap-3">
@@ -248,108 +262,6 @@ export function TopicDetail() {
         {/* OVERVIEW TAB */}
         <TabsContent value="overview" className="mt-4">
           <div className="grid gap-4">
-            {lessonGuide && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-1.5">
-                    <Lightbulb size={14} />
-                    {language === 'es' ? 'Lección guiada' : 'Guided lesson'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-text-secondary">{lessonGuide}</p>
-                  {workedExample && (
-                    <section className="mt-5 rounded-lg border border-border bg-ink p-4" aria-labelledby="worked-example-title">
-                      <h4 id="worked-example-title" className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
-                        {language === 'es' ? 'Ejemplo resuelto' : 'Worked example'}
-                      </h4>
-                      <p className="whitespace-pre-line text-sm leading-relaxed text-text-secondary">{workedExample}</p>
-                    </section>
-                  )}
-                  {topic.miniProjects[0] && (
-                    <section className="mt-3 rounded-lg border border-border p-4" aria-labelledby="guided-practice-title">
-                      <h4 id="guided-practice-title" className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
-                        {language === 'es' ? 'Ahora practícalo' : 'Now practice'}
-                      </h4>
-                      <p className="text-sm leading-relaxed text-text-secondary">{t(topic.miniProjects[0])}</p>
-                    </section>
-                  )}
-                  {topic.documentationLinks.length > 0 && (
-                    <div className="mt-5 border-t border-border pt-4">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
-                        {language === 'es' ? 'Fuentes para profundizar' : 'References to explore'}
-                      </p>
-                      <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                        {topic.documentationLinks.slice(0, 2).map((link) => (
-                          <li key={link.id}>
-                            <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent-strong underline-offset-4 hover:underline">
-                              {t(link.label)} ↗
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Theory */}
-            {topic.theory && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-1.5">
-                    <Lightbulb size={14} />
-                    {t("Theory")}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm leading-relaxed text-text-secondary">{t(topic.theory)}</p>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Key Concepts */}
-            {topic.concepts.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t("Key Concepts")}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2">
-                    {topic.concepts.map((c, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-text-secondary">
-                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded bg-accent-soft font-mono-tabular text-[10px] font-semibold text-accent-strong">
-                          {i + 1}
-                        </span>
-                        {t(c)}
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Real Examples */}
-            {topic.realExamples.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-1.5">
-                    <Code2 size={14} />
-                    {t("Real-World Examples")}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-3">
-                    {topic.realExamples.map((ex, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm text-text-secondary">
-                        <span className="mt-0.5 text-success">▸</span>
-                        {t(ex)}
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            )}
-
             {/* Interview Questions */}
             {topic.interviewQuestions.length > 0 && (
               <Card>

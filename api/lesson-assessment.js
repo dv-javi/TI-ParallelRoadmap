@@ -14,8 +14,8 @@ function parseModelJson(text) {
 
 async function callModel(system, prompt, maxTokens) {
   const key = process.env.OPENROUTER_API_KEY
-  const model = process.env.OPENROUTER_CHAT_MODEL
-  if (!key || !model) throw new Error('AI_NOT_CONFIGURED')
+  const model = process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini'
+  if (!key) throw new Error('AI_NOT_CONFIGURED')
 
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
