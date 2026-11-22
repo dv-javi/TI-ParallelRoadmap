@@ -18,6 +18,8 @@ import {
   Rocket,
   AlertTriangle,
   ArrowRightCircle,
+  ListVideo,
+  Check,
 } from 'lucide-react'
 import { useTopics, useSetTopicStatus, useUpdateTopicNotes, useToggleChecklistItem } from '@/lib/data-hooks'
 import { TabsRoot, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
@@ -78,6 +80,13 @@ export function TopicDetail() {
   const checklistDone = topic.checklist.filter((c) => c.done).length
   const checklistPct = checklistTotal ? Math.round((checklistDone / checklistTotal) * 100) : 0
   const curriculumModule = CURRICULUM_MODULES.find((module) => module.topicIds.includes(topic.id))
+  const moduleTopics = curriculumModule
+    ? curriculumModule.topicIds.map((id) => topics.find((item) => item.id === id)).filter((item) => item !== undefined)
+    : topic.nextTopics.map((id) => topics.find((item) => item.id === id)).filter((item) => item !== undefined)
+  const currentLessonIndex = moduleTopics.findIndex((item) => item.id === topic.id)
+  const upcomingLessons = moduleTopics.slice(currentLessonIndex + 1)
+  const lessonsRemaining = moduleTopics.slice(Math.max(currentLessonIndex, 0)).filter((item) => item.status !== 'completed').length
+  const moduleCompleted = moduleTopics.filter((item) => item.status === 'completed').length
   const curriculumResources = curriculumModule?.resourceIds
     .map((id) => CURRICULUM_RESOURCES.find((resource) => resource.id === id))
     .filter((resource) => resource !== undefined) ?? []
@@ -115,9 +124,10 @@ export function TopicDetail() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="mx-auto flex max-w-[1100px] flex-col gap-5"
+      className="mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]"
     >
       <FloatingPomodoro key={topic.id} topicId={topic.id} />
+      <main className="flex min-w-0 flex-col gap-5">
       {/* Back nav */}
       <Link
         to="/learning-tracker"
@@ -584,6 +594,50 @@ export function TopicDetail() {
           </Card>
         </TabsContent>
       </TabsRoot>
+      </main>
+
+      <aside className="min-w-0 xl:sticky xl:top-5" aria-label={language === 'es' ? 'Contenido y próximas lecciones' : 'Course content and upcoming lessons'}>
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-border pb-4">
+            <div className="flex items-center gap-2 text-text-muted">
+              <ListVideo size={15} />
+              <p className="text-[10px] font-mono uppercase tracking-[.18em]">{language === 'es' ? 'CONTENIDO DEL MÓDULO' : 'MODULE CONTENT'}</p>
+            </div>
+            <CardTitle className="pt-2 text-base">{t(curriculumModule?.title ?? topic.title)}</CardTitle>
+            <p className="text-xs text-text-muted">{language === 'es' ? 'Lecciones restantes' : 'Lessons remaining'}</p>
+            <div className="flex items-baseline gap-2 pt-1">
+              <span className="font-display text-3xl text-text-primary">{lessonsRemaining}</span>
+              <span className="text-xs text-text-muted">/ {moduleTopics.length} {language === 'es' ? 'lecciones' : 'lessons'}</span>
+            </div>
+            <Progress value={moduleTopics.length ? (moduleCompleted / moduleTopics.length) * 100 : 0} />
+            <p className="text-[11px] text-text-muted">{moduleCompleted} {language === 'es' ? 'completadas' : 'completed'} · {moduleTopics.length} {language === 'es' ? 'en este módulo' : 'in this module'}</p>
+          </CardHeader>
+          <CardContent className="p-3">
+            <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-text-muted">{language === 'es' ? 'A continuación' : 'Up next'}</h2>
+            {upcomingLessons.length > 0 ? (
+              <ol className="space-y-1">
+                {upcomingLessons.slice(0, 5).map((lesson, index) => (
+                  <li key={lesson.id}>
+                    <Link to={`/learning-tracker/${lesson.id}`} className="group flex items-start gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-accent-soft focus-visible:outline focus-visible:outline-accent">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border text-[10px] text-text-muted group-hover:border-accent/50 group-hover:text-accent-strong">
+                        {lesson.status === 'completed' ? <Check size={11} /> : String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm leading-snug text-text-primary">{t(lesson.title)}</span>
+                        <span className="mt-1 block text-[11px] text-text-muted">{lesson.estimatedHours}{language === 'es' ? ' h estimadas' : ' h estimated'}{lesson.status === 'completed' ? ` · ${language === 'es' ? 'Completada' : 'Completed'}` : ''}</span>
+                      </span>
+                      <ArrowRightCircle size={14} className="mt-1 shrink-0 text-text-muted transition group-hover:translate-x-0.5 group-hover:text-accent-strong" />
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="rounded-lg border border-dashed border-border px-3 py-4 text-sm text-text-muted">{language === 'es' ? 'Has llegado al final de este módulo. Explora otra unidad cuando quieras.' : 'You reached the end of this module. Explore another unit whenever you like.'}</p>
+            )}
+            {upcomingLessons.length > 5 && <p className="mt-2 border-t border-border px-2 pt-3 text-xs text-text-muted">+{upcomingLessons.length - 5} {language === 'es' ? 'lecciones más en este módulo' : 'more lessons in this module'}</p>}
+          </CardContent>
+        </Card>
+      </aside>
     </motion.div>
   )
 }

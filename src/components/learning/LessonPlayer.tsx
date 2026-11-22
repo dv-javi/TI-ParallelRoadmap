@@ -80,7 +80,13 @@ export function LessonPlayer({ topic, onCompletePractice }: { topic: Topic; onCo
             />
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_50%_45%,var(--color-accent-soft),transparent_55%),linear-gradient(135deg,#111,#030303)] p-6 text-center">
-              <span className="rounded-full border border-accent/40 bg-black/60 p-5 text-accent-strong shadow-[0_0_48px_var(--color-accent-soft)]"><Play size={28} fill="currentColor" /></span>
+              <button
+                type="button"
+                onClick={() => video && setPlaying(true)}
+                disabled={!video}
+                aria-label={language === 'es' ? `Reproducir ${video?.title ?? topic.title}` : `Play ${video?.title ?? topic.title}`}
+                className="rounded-full border border-accent/40 bg-black/60 p-5 text-accent-strong shadow-[0_0_48px_var(--color-accent-soft)] transition duration-200 hover:scale-110 hover:border-accent hover:shadow-[0_0_64px_var(--color-accent-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+              ><Play size={28} fill="currentColor" /></button>
               <div>
                 <p className="font-display text-lg font-semibold text-white">{video?.title ?? t(topic.title)}</p>
                 <p className="mt-1 text-xs text-neutral-400">{video?.source ?? (language === 'es' ? 'Video recomendado en español' : 'Recommended English video')}</p>
