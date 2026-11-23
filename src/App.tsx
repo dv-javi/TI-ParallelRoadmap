@@ -32,7 +32,19 @@ function RouteFallback() {
 
 /** Authenticated shell — seeds InsForge on first login then renders the app. */
 function AuthenticatedApp() {
-  useFirstRunSeeder()
+  const { isReady, error, retry } = useFirstRunSeeder()
+  const { t } = useLocale()
+  if (!isReady) {
+    if (error) {
+      return (
+        <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-ink px-6 text-center">
+          <p role="alert" className="max-w-md text-sm text-danger">{t('We could not prepare your learning data. Check your connection and try again.')}</p>
+          <button type="button" onClick={retry} className="rounded-full border border-border px-4 py-2 text-sm text-text-primary transition hover:border-accent hover:text-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">{t('Retry')}</button>
+        </main>
+      )
+    }
+    return <PageLoader label={t('Preparing your learning space…')} />
+  }
   return <PlacementGate />
 }
 

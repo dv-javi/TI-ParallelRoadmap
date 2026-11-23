@@ -152,7 +152,7 @@ export function useSetTopicStatus() {
       if (status === 'in-progress') {
         // Set started_at only when transitioning for the first time
         const { data } = await insforge.database
-          .from('topics').select('started_at').eq('id', id).maybeSingle()
+          .from('topics').select('started_at').eq('id', id).eq('user_id', userId).maybeSingle()
         if (!( data as any)?.started_at) updates.started_at = todayISO()
       }
       if (status === 'completed') {
@@ -207,7 +207,7 @@ export function useToggleChecklistItem() {
     mutationFn: async ({ topicId, itemId, done }: { topicId: string; itemId: string; done: boolean }) => {
       // Fetch current checklist, toggle the item, write back
       const { data, error: fetchErr } = await insforge.database
-        .from('topics').select('checklist').eq('id', topicId).maybeSingle()
+        .from('topics').select('checklist').eq('id', topicId).eq('user_id', userId).maybeSingle()
       if (fetchErr) throw new Error(fetchErr.message)
       const checklist = ((data as any)?.checklist ?? []) as Array<{ id: string; done: boolean; [k: string]: unknown }>
       const found = checklist.some((c) => c.id === itemId)

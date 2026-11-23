@@ -528,6 +528,8 @@ const pairs: Record<string, string> = Object.fromEntries([
   ["correct", "correctas"],
   ["% — review the explanations below", "% — revisa las explicaciones"],
   ["Retry", "Reintentar"],
+  ["Preparing your learning space…", "Preparando tu espacio de aprendizaje…"],
+  ["We could not prepare your learning data. Check your connection and try again.", "No pudimos preparar tus datos de aprendizaje. Revisa tu conexión e inténtalo de nuevo."],
   ["Submit Answers (", "Enviar respuestas ("],
   ["answered)", "respondidas)"],
   ["h estimated", "h estimadas"],

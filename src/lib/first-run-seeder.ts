@@ -1,15 +1,8 @@
 /**
- * First-run seeder.
- *
- * When a user signs in for the first time their InsForge database is empty.
- * This hook detects that situation (topics count === 0) and bulk-inserts
- * the full roadmap seed data so they can start tracking immediately.
- *
- * It runs once per authenticated app session via a React Query mutation that
- * is fired inside the authenticated app shell.  Subsequent logins skip it
- * because the topics row-count will already be > 0.
+ * Initializes each account's roadmap records idempotently. Missing catalog
+ * rows are inserted on sign-in without changing existing progress or notes.
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { insforge } from '@/lib/insforge'
 import { useAuth } from '@/lib/auth'
@@ -22,26 +15,59 @@ import { RESOURCES } from '@/data/resources'
 
 export function useFirstRunSeeder() {
   const { user } = useAuth()
+  const userId = user?.id
   const qc        = useQueryClient()
-  const ran       = useRef(false)
+  const [result, setResult] = useState<{ userId: string; status: 'pending' | 'ready' | 'error'; error?: string } | null>(null)
+  const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
-    if (!user || ran.current) return
-    ran.current = true
-    seed(user.id, qc)
-  }, [user, qc])
+    if (!userId) return
+    let active = true
+    setResult({ userId, status: 'pending' })
+    const currentUserId = userId
+    const pendingSeed = seedRuns.get(currentUserId) ?? seed(currentUserId, qc)
+    seedRuns.set(currentUserId, pendingSeed)
+    pendingSeed.then(() => {
+      if (active) setResult({ userId: currentUserId, status: 'ready' })
+    }).catch((error: unknown) => {
+      seedRuns.delete(currentUserId)
+      console.error('Could not initialize learning data.', error)
+      if (active) setResult({ userId: currentUserId, status: 'error', error: 'Could not prepare your learning data.' })
+    })
+    return () => { active = false }
+  }, [userId, qc, retryCount])
+
+  return {
+    isReady: !!user && result?.userId === user.id && result.status === 'ready',
+    error: result?.userId === user?.id && result?.status === 'error' ? result.error : null,
+    retry: () => setRetryCount((count) => count + 1),
+  }
+}
+
+const seedRuns = new Map<string, Promise<void>>()
+
+async function insertMissingRows(tableName: string, rows: Array<Record<string, unknown>>, userId: string) {
+  const { data, error } = await insforge.database.from(tableName).select('id').eq('user_id', userId).limit(500)
+  if (error) throw new Error(`Could not read ${tableName}: ${error.message}`)
+
+  const existingIds = new Set((data ?? []).map((row) => String((row as { id: unknown }).id)))
+  const missingRows = rows.filter((row) => !existingIds.has(String(row.id)))
+  for (let i = 0; i < missingRows.length; i += 20) {
+    const batch = missingRows.slice(i, i + 20)
+    const { error: insertError } = await insforge.database.from(tableName).insert(batch)
+    if (!insertError) continue
+
+    // Another open tab may have initialized the same account concurrently.
+    const { data: latest, error: verifyError } = await insforge.database.from(tableName)
+      .select('id').eq('user_id', userId).limit(500)
+    const insertedIds = new Set((latest ?? []).map((row) => String((row as { id: unknown }).id)))
+    if (verifyError || !batch.every((row) => insertedIds.has(String(row.id)))) {
+      throw new Error(`Could not initialize ${tableName}: ${verifyError?.message ?? insertError.message}`)
+    }
+  }
 }
 
 async function seed(userId: string, qc: ReturnType<typeof useQueryClient>) {
-  // Check whether the user already has topics.
-  const { data } = await insforge.database
-    .from('topics')
-    .select('id')
-    .eq('user_id', userId)
-    .limit(1)
-
-  if ((data?.length ?? 0) > 0) return  // Already seeded — nothing to do.
-
   const now = new Date().toISOString()
 
   // Educational content (overview, theory, concepts, resources, etc.) lives
@@ -71,9 +97,7 @@ async function seed(userId: string, qc: ReturnType<typeof useQueryClient>) {
   }))
 
   // InsForge insert batches to avoid oversized payloads
-  for (let i = 0; i < topicRows.length; i += 20) {
-    await insforge.database.from('topics').insert(topicRows.slice(i, i + 20))
-  }
+  await insertMissingRows('topics', topicRows, userId)
 
   // ── Labs ─────────────────────────────────────────────────────────────────
   const labRows = LABS.map((l) => ({
@@ -90,7 +114,7 @@ async function seed(userId: string, qc: ReturnType<typeof useQueryClient>) {
     created_at:      now,
     updated_at:      now,
   }))
-  await insforge.database.from('labs').insert(labRows)
+  await insertMissingRows('labs', labRows, userId)
 
   // ── Projects ─────────────────────────────────────────────────────────────
   const projectRows = PROJECTS.map((p) => ({
@@ -108,7 +132,7 @@ async function seed(userId: string, qc: ReturnType<typeof useQueryClient>) {
     created_at:   now,
     updated_at:   now,
   }))
-  await insforge.database.from('projects').insert(projectRows)
+  await insertMissingRows('projects', projectRows, userId)
 
   // ── Certifications ────────────────────────────────────────────────────────
   const certRows = CERTIFICATIONS.map((c) => ({
@@ -125,7 +149,7 @@ async function seed(userId: string, qc: ReturnType<typeof useQueryClient>) {
     created_at:             now,
     updated_at:             now,
   }))
-  await insforge.database.from('certifications').insert(certRows)
+  await insertMissingRows('certifications', certRows, userId)
 
   // ── Resources ─────────────────────────────────────────────────────────────
   const resourceRows = RESOURCES.map((r) => ({
@@ -142,7 +166,7 @@ async function seed(userId: string, qc: ReturnType<typeof useQueryClient>) {
     created_at: now,
     updated_at: now,
   }))
-  await insforge.database.from('resources').insert(resourceRows)
+  await insertMissingRows('resources', resourceRows, userId)
 
   // Invalidate all queries so the UI picks up the freshly seeded data.
   await qc.invalidateQueries({ queryKey: qk.topics(userId) })
