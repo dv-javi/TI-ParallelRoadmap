@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, Circle, LoaderCircle, RotateCcw, Trophy } from 'lucide-react'
 import type { Topic } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useLocale } from '@/lib/locale'
+import { insforge } from '@/lib/insforge'
 
 type Question = { question: string; options: string[]; correctIndex: number; explanation: string }
 
 export function PracticeAssessment({ topic, onPass }: { topic: Topic; onPass: () => void }) {
-  const { language, t } = useLocale()
+  const { language } = useLocale()
   const [questions, setQuestions] = useState<Question[]>([])
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [submitted, setSubmitted] = useState(false)
@@ -18,28 +19,38 @@ export function PracticeAssessment({ topic, onPass }: { topic: Topic; onPass: ()
   const score = questions.length ? Math.round(correctCount / questions.length * 100) : 0
   const passed = submitted && score > 90
 
-  async function generateQuiz() {
+  useEffect(() => {
+    setQuestions([])
+    setAnswers({})
+    setSubmitted(false)
+    setError('')
+  }, [topic.id, language])
+
+  async function loadQuiz() {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch('/api/lesson-assessment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'generate-quiz', language,
-          topic: {
-            title: t(topic.title), overview: t(topic.overview), theory: t(topic.theory),
-            concepts: topic.concepts.map(t), objectives: topic.checklist.map((item) => t(item.label)),
-          },
-        }),
-      })
-      const result = await response.json()
-      if (!response.ok) throw new Error(result.error ?? 'Unable to generate practice questions.')
-      setQuestions(result.questions)
+      const { data, error: queryError } = await insforge.database
+        .from('lesson_assessment_banks')
+        .select('questions')
+        .eq('topic_id', topic.id)
+        .eq('language', language)
+        .maybeSingle()
+      if (queryError) throw queryError
+      const bank = data?.questions
+      if (!Array.isArray(bank) || bank.length < 10 || bank.length > 15 || bank.some((item) =>
+        !item || typeof item.question !== 'string' || !Array.isArray(item.options) || item.options.length !== 4 ||
+        !Number.isInteger(item.correctIndex) || item.correctIndex < 0 || item.correctIndex > 3 ||
+        typeof item.explanation !== 'string'
+      )) throw new Error('ASSESSMENT_BANK_UNAVAILABLE')
+      setQuestions(bank as Question[])
       setAnswers({})
       setSubmitted(false)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to generate practice questions.')
+      console.error('Unable to load the preloaded lesson assessment.', { topicId: topic.id, language, reason })
+      setError(language === 'es'
+        ? 'Este examen aún no está disponible. Inténtalo más tarde.'
+        : 'This exam is not available yet. Please try again later.')
     } finally {
       setLoading(false)
     }
@@ -58,9 +69,9 @@ export function PracticeAssessment({ topic, onPass }: { topic: Topic; onPass: ()
         </CardHeader>
         <CardContent className="space-y-4">
           {questions.length === 0 ? (
-            <Button onClick={generateQuiz} disabled={loading} className="gap-2">
+            <Button onClick={loadQuiz} disabled={loading} className="gap-2">
               {loading ? <LoaderCircle className="animate-spin" size={15} /> : <Circle size={15} />}
-              {loading ? (language === 'es' ? 'Preparando examen…' : 'Preparing quiz…') : (language === 'es' ? 'Generar examen' : 'Generate quiz')}
+              {loading ? (language === 'es' ? 'Cargando examen…' : 'Loading exam…') : (language === 'es' ? 'Comenzar examen' : 'Start exam')}
             </Button>
           ) : (
             <>
@@ -81,7 +92,7 @@ export function PracticeAssessment({ topic, onPass }: { topic: Topic; onPass: ()
               {submitted ? (
                 <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${passed ? 'border-success/40 bg-success-soft' : 'border-warning/40 bg-warning-soft'}`}>
                   <p className="flex items-center gap-2 text-sm font-medium text-text-primary">{passed ? <Trophy size={16} /> : <Circle size={15} />}{language === 'es' ? `Resultado: ${score}% · ${passed ? 'Aprobado' : 'Necesitas más del 90%'}` : `Score: ${score}% · ${passed ? 'Passed' : 'You need more than 90%'}`}</p>
-                  <Button variant="secondary" onClick={generateQuiz} disabled={loading} className="gap-2"><RotateCcw size={14} />{language === 'es' ? 'Intentar otro examen' : 'Try another quiz'}</Button>
+                  <Button variant="secondary" onClick={() => { setAnswers({}); setSubmitted(false) }} className="gap-2"><RotateCcw size={14} />{language === 'es' ? 'Repetir examen' : 'Retake exam'}</Button>
                 </div>
               ) : (
                 <Button disabled={Object.keys(answers).length !== questions.length} onClick={() => { setSubmitted(true); if (score > 90) onPass() }} className="gap-2">

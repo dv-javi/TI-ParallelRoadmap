@@ -64,21 +64,6 @@ async function handler(request) {
   const lang = language === 'es' ? 'Spanish' : 'English'
 
   try {
-    if (action === 'generate-quiz') {
-      const quiz = await callModel(
-        `Create rigorous but beginner-appropriate IT learning checks in ${lang}. Return JSON only.`,
-        `Create exactly 12 distinct multiple-choice questions from this lesson only. Each question has four plausible options, one correctIndex (0-3), and a short explanation. Avoid trick questions and repeated facts. Schema: {"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]}. Lesson:\n${lesson}`,
-        3500,
-      )
-      const questions = quiz?.questions
-      if (!Array.isArray(questions) || questions.length < 10 || questions.length > 15 || questions.some((q) =>
-        typeof q.question !== 'string' || !Array.isArray(q.options) || q.options.length !== 4 ||
-        !Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3 ||
-        typeof q.explanation !== 'string' || q.options.some((option) => typeof option !== 'string')
-      )) return json({ error: 'The generated quiz was incomplete. Try again.' }, 502)
-      return json({ questions })
-    }
-
     if (action === 'evaluate-answer') {
       const { prompt, answer } = body
       if (typeof prompt !== 'string' || prompt.length > 1000 || typeof answer !== 'string' || answer.length > 8000) {
