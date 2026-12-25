@@ -1,9 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
-    }
+  "redirects": [
+    { "source": "/:path*", "destination": "https://ti-roadmap.pages.dev/:path*", "permanent": true }
   ]
 }
