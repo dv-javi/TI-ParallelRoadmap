@@ -1,0 +1,14 @@
+{
+  "name": "ti-roadmap",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "NODE_ENV": "production",
+    "VITE_APP_URL": "https://ti-roadmap.pages.dev",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://qjaxfdvoopfpfxbuarpr.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_4V8KDrxdMfSuiQK5SZX9JQ_fV9sg-7P"
+  }
+}

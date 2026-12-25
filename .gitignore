@@ -41,3 +41,5 @@ dist-ssr
 .trae
 .windsurf
 .vercel
+supabase/.temp/
+.wrangler/

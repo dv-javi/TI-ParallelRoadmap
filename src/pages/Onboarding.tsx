@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PageLoader } from '@/components/shared/PageLoader'
 import { useAuth } from '@/lib/auth'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { PLACEMENT_GOALS, PLACEMENT_QUESTIONS, PLACEMENT_VERSION, scorePlacement, type PlacementAnswers } from '@/data/placement'
 import { useLocale } from '@/lib/locale'
 
@@ -28,7 +28,7 @@ export function Onboarding() {
     queryKey: ['placement-assessment', user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await insforge.database.from('placement_assessments').select('id')
+      const { data, error } = await supabase.from('placement_assessments').select('id')
         .eq('user_id', user!.id).order('created_at', { ascending: false }).limit(1)
       if (error) throw new Error(error.message)
       return data?.[0] ?? null
@@ -45,7 +45,7 @@ export function Onboarding() {
     if (!user || Object.keys(answers).length !== PLACEMENT_QUESTIONS.length || !goal) return
     setSaving(true)
     setError('')
-    const { error } = await insforge.database.from('placement_assessments').insert([{
+    const { error } = await supabase.from('placement_assessments').insert([{
       user_id: user.id, assessment_version: PLACEMENT_VERSION, answers,
       domain_scores: result.domains, recommended_level: result.level, goal, prior_experience: experience,
     }])

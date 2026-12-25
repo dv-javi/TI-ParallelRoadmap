@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { Camera, Save, Trophy, Flame, BookOpenCheck, Zap, Pencil, LockKeyhole, Award } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { useUserProfile, useUserStats } from '@/lib/data-hooks'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { useQueryClient } from '@tanstack/react-query'
 import { UserAvatar } from '@/components/shared/UserAvatar'
 import { Input } from '@/components/ui/input'
@@ -24,7 +24,7 @@ export function Profile() {
   const fileInput = useRef<HTMLInputElement>(null)
 
   const [displayName, setDisplayName] = useState(
-    (user?.profile?.name as string | undefined) ?? ''
+    (user?.user_metadata?.name as string | undefined) ?? ''
   )
   const [saving, setSaving] = useState(false)
   const [saved,  setSaved]  = useState(false)
@@ -52,7 +52,7 @@ export function Profile() {
     setSaving(true)
     setMessage('')
     try {
-      const { data, error } = await insforge.database.from('user_profiles')
+      const { data, error } = await supabase.from('user_profiles')
         .update({ display_name: displayName.trim(), updated_at: new Date().toISOString() }).eq('id', user.id).select('id').maybeSingle()
       if (error) throw new Error(error.message)
       if (!data) throw new Error('Profile record is missing.')
@@ -92,21 +92,21 @@ export function Profile() {
     const oldKey = profile?.avatar_key
     let uploadedKey: string | null = null
     try {
-      const uploaded = await insforge.storage.from('profile-avatars').upload(key, avatarFile)
+      const uploaded = await supabase.storage.from('profile-avatars').upload(key, avatarFile)
       if (uploaded.error || !uploaded.data) throw new Error(uploaded.error?.message ?? 'No upload response.')
-      uploadedKey = uploaded.data.key
-      const updated = await insforge.database.from('user_profiles')
-        .update({ avatar_url: uploaded.data.url, avatar_key: uploaded.data.key, updated_at: new Date().toISOString() })
+      uploadedKey = uploaded.data.path
+      const updated = await supabase.from('user_profiles')
+        .update({ avatar_url: null, avatar_key: uploaded.data.path, updated_at: new Date().toISOString() })
         .eq('id', user.id).select('id').maybeSingle()
       if (updated.error || !updated.data) throw new Error(updated.error?.message ?? 'Profile not found.')
       if (oldKey) {
-        const removed = await insforge.storage.from('profile-avatars').remove(oldKey).catch(() => ({ error: { message: 'Network error.' } }))
+        const removed = await supabase.storage.from('profile-avatars').remove([oldKey]).catch(() => ({ error: { message: 'Network error.' } }))
         setMessage(removed.error ? 'Picture saved. The previous file could not be removed; contact support to clean it up.' : 'Picture saved.')
       } else setMessage('Picture saved.')
       setAvatarFile(null); setAvatarPreview(null)
       await qc.invalidateQueries({ queryKey: ['profile', user.id] })
     } catch (error) {
-      if (uploadedKey) await insforge.storage.from('profile-avatars').remove(uploadedKey).catch(() => undefined)
+      if (uploadedKey) await supabase.storage.from('profile-avatars').remove([uploadedKey]).catch(() => undefined)
       setMessage(`Picture could not be saved: ${error instanceof Error ? error.message : 'Network error.'}`)
     } finally { setAvatarBusy(false) }
   }
@@ -117,7 +117,7 @@ export function Profile() {
     const previous = profile?.accent_color ?? DEFAULT_ACCENT
     setAccent(color); applyAccent(color); setMessage('')
     try {
-      const { data, error } = await insforge.database.from('user_profiles')
+      const { data, error } = await supabase.from('user_profiles')
         .update({ accent_color: color, updated_at: new Date().toISOString() }).eq('id', user.id).select('id').maybeSingle()
       if (error) throw new Error(error.message)
       if (!data) throw new Error('Profile record is missing.')
@@ -146,7 +146,7 @@ export function Profile() {
       <Card className="p-6">
         <div className="flex flex-wrap items-center gap-5">
           <div className="group/avatar relative">
-            <UserAvatar className="h-20 w-20 avatar-glow" name={displayName || (user?.profile?.name as string | undefined)} src={avatarPreview ?? (profile ? profile.avatar_display_url : (user?.profile?.avatar_url as string | undefined))} />
+            <UserAvatar className="h-20 w-20 avatar-glow" name={displayName || (user?.user_metadata?.name as string | undefined)} src={avatarPreview ?? (profile ? profile.avatar_display_url : (user?.user_metadata?.avatar_url as string | undefined))} />
             <button type="button" onClick={() => fileInput.current?.click()} disabled={avatarBusy} aria-label={t("Change profile picture")} className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 text-white opacity-0 transition hover:bg-black/60 hover:opacity-100 focus-visible:opacity-100 group-hover/avatar:opacity-100"><Camera size={20} /></button>
             <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink bg-accent-soft text-[10px] font-bold text-accent-strong">
               {lvl.level}

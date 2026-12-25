@@ -1,25 +1,25 @@
 # IT Career Roadmap
 
-A personal, interactive dashboard for tracking the journey from **Web Developer → IT Support → System Administrator → Cloud Engineer → DevOps Engineer**. Built as a long-term daily-use tool with cloud sync via InsForge.
+A personal, interactive dashboard for tracking the journey from **Web Developer → IT Support → System Administrator → Cloud Engineer → DevOps Engineer**. Built as a long-term daily-use tool with cloud sync via Supabase.
 
 ## Stack
 
-React 19 · TypeScript · Vite · Tailwind CSS v4 · Radix UI primitives · Framer Motion · Recharts · TanStack Table · React Hook Form + Zod · TanStack Query · Zustand (UI prefs only) · InsForge (PostgreSQL + OAuth)
+React 19 · TypeScript · Vite · Tailwind CSS v4 · Radix UI primitives · Framer Motion · Recharts · TanStack Table · React Hook Form + Zod · TanStack Query · Zustand (UI prefs only) · Supabase (PostgreSQL + OAuth)
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.12+
 - [pnpm](https://pnpm.io/) (recommended) or npm
-- An [InsForge](https://insforge.dev) project with OAuth configured
+- A [Supabase](https://supabase.com) project with OAuth configured
 
 ### Installation
 
 ```bash
 pnpm install
 cp .env.example .env
-# Fill in VITE_INSFORGE_URL, VITE_INSFORGE_ANON_KEY, and VITE_APP_URL
+# Fill in NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, and VITE_APP_URL
 pnpm dev
 ```
 
@@ -38,9 +38,9 @@ Open the printed local URL (default `http://localhost:5173`).
 
 | Variable | Description |
 |----------|-------------|
-| `VITE_INSFORGE_URL` | InsForge project URL |
-| `VITE_INSFORGE_ANON_KEY` | InsForge public anon key |
-| `VITE_APP_URL` | OAuth redirect base (must match InsForge allowed URLs) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+| `VITE_APP_URL` | OAuth redirect base (must match Supabase allowed URLs) |
 
 ## Architecture
 
@@ -57,23 +57,23 @@ src/
   types/        Shared TypeScript types
   store/        useUIStore — sidebar/mobile nav preferences (localStorage)
   hooks/        useDocumentTitle and other shared hooks
-  lib/          Auth, InsForge client, React Query hooks, stats helpers
+  lib/          Auth, Supabase client, React Query hooks, stats helpers
 ```
 
-**Server state** lives in InsForge and is accessed via React Query hooks in `src/lib/data-hooks.ts`.
+**Server state** lives in Supabase and is accessed via React Query hooks in `src/lib/data-hooks.ts`.
 
 **Client state** (sidebar collapsed, mobile nav) uses Zustand (`useUIStore`) persisted to `localStorage`.
 
 **Design tokens** live in `src/index.css` under `@theme` (Tailwind v4 CSS-first config).
 
-See `ARCHITECTURE.md` for the full InsForge schema and data flow.
+See `ARCHITECTURE.md` for the full Supabase schema and data flow.
 
 ## Deploying to Vercel
 
 1. Push the repo to GitHub.
 2. Import the project in [Vercel](https://vercel.com).
-3. Set environment variables (`VITE_INSFORGE_URL`, `VITE_INSFORGE_ANON_KEY`, `VITE_APP_URL` = your production URL).
-4. Add the production URL to InsForge OAuth allowed redirect URLs.
+3. Set environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_URL` = your production URL).
+4. Allow the production `/api/auth/callback` URL in Supabase Auth. See [SETUP.md](SETUP.md) for provider configuration.
 5. Update `public/sitemap.xml` and `public/robots.txt` with your production domain if different from the default.
 6. Deploy — `vercel.json` handles SPA routing automatically.
 
@@ -90,7 +90,7 @@ See `ARCHITECTURE.md` for the full InsForge schema and data flow.
 - Settings — export/import backup, reset progress, keyboard shortcuts
 - Profile with XP/level gamification
 - ⌘K command palette for global search
-- Cross-device sync via InsForge PostgreSQL + RLS
+- Cross-device sync via Supabase PostgreSQL + RLS
 
 ## License
 

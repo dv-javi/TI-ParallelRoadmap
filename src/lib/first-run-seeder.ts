@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { qk } from '@/lib/data-hooks'
 import { TOPICS } from '@/data/topics'
@@ -47,18 +47,18 @@ export function useFirstRunSeeder() {
 const seedRuns = new Map<string, Promise<void>>()
 
 async function insertMissingRows(tableName: string, rows: Array<Record<string, unknown>>, userId: string) {
-  const { data, error } = await insforge.database.from(tableName).select('id').eq('user_id', userId).limit(500)
+  const { data, error } = await supabase.from(tableName).select('id').eq('user_id', userId).limit(500)
   if (error) throw new Error(`Could not read ${tableName}: ${error.message}`)
 
   const existingIds = new Set((data ?? []).map((row) => String((row as { id: unknown }).id)))
   const missingRows = rows.filter((row) => !existingIds.has(String(row.id)))
   for (let i = 0; i < missingRows.length; i += 20) {
     const batch = missingRows.slice(i, i + 20)
-    const { error: insertError } = await insforge.database.from(tableName).insert(batch)
+    const { error: insertError } = await supabase.from(tableName).insert(batch)
     if (!insertError) continue
 
     // Another open tab may have initialized the same account concurrently.
-    const { data: latest, error: verifyError } = await insforge.database.from(tableName)
+    const { data: latest, error: verifyError } = await supabase.from(tableName)
       .select('id').eq('user_id', userId).limit(500)
     const insertedIds = new Set((latest ?? []).map((row) => String((row as { id: unknown }).id)))
     if (verifyError || !batch.every((row) => insertedIds.has(String(row.id)))) {
@@ -72,7 +72,7 @@ async function seed(userId: string, qc: ReturnType<typeof useQueryClient>) {
 
   // Educational content (overview, theory, concepts, resources, etc.) lives
   // statically in the frontend (src/data/topic-details*.ts) and is never
-  // written to InsForge. Only progress-relevant columns are seeded here,
+  // written to Supabase. Only progress-relevant columns are seeded here,
   // plus a checklist skeleton (id + done:false) so per-user completion can
   // be tracked against the frontend-authored checklist items.
   const topicRows = TOPICS.map((t) => ({
@@ -96,7 +96,7 @@ async function seed(userId: string, qc: ReturnType<typeof useQueryClient>) {
     updated_at:           now,
   }))
 
-  // InsForge insert batches to avoid oversized payloads
+  // Supabase insert batches to avoid oversized payloads
   await insertMissingRows('topics', topicRows, userId)
 
   // ── Labs ─────────────────────────────────────────────────────────────────

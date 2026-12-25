@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, BookOpenCheck, Clock3, FlaskConical, NotebookPen, Timer, Zap } from 'lucide-react'
 import { useUserStats, useTopics, usePomodoroSessions, useUserProfile } from '@/lib/data-hooks'
 import { useAuth } from '@/lib/auth'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { CURRICULUM_MODULES, CURRICULUM_PATHS, PROFICIENCY_LEVELS, getModuleProgress, getPathProgress, nextPathTopic, recommendPath } from '@/data/curriculum'
 import type { Topic } from '@/types'
 import { Progress } from '@/components/ui/progress'
@@ -29,7 +29,7 @@ export function Dashboard() {
     queryKey: ['placement-summary', user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await insforge.database.from('placement_assessments')
+      const { data, error } = await supabase.from('placement_assessments')
         .select('recommended_level, goal, domain_scores, created_at').eq('user_id', user!.id)
         .order('created_at', { ascending: false }).limit(1)
       if (error) throw new Error(error.message)
@@ -62,7 +62,7 @@ export function Dashboard() {
     ...phase,
     modules: phase.moduleIds.map((id) => CURRICULUM_MODULES.find((module) => module.id === id)).filter((module) => module !== undefined),
   }))
-  const displayName = userProfile?.display_name ?? (user?.profile?.name as string | undefined) ?? 'learner'
+  const displayName = userProfile?.display_name ?? (user?.user_metadata?.name as string | undefined) ?? 'learner'
   const greeting = t(new Date().getHours() < 12 ? 'Buenos días' : new Date().getHours() < 18 ? 'Buenas tardes' : 'Buenas noches')
 
   if (isLoading) return <div className="flex min-h-[60vh] items-center justify-center text-sm text-text-muted">{t('Preparando tu ruta…')}</div>

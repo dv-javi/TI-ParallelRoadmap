@@ -1,6 +1,6 @@
 /**
  * Maps PostgreSQL snake_case rows ↔ frontend camelCase types.
- * InsForge/PostgREST returns column names as defined in the schema.
+ * Supabase/PostgREST returns column names as defined in the schema.
  */
 import type {
   Topic,
@@ -34,7 +34,7 @@ function nullableStr(v: unknown): string | null {
 /**
  * Educational content (overview, concepts, theory, resources, mini projects,
  * common mistakes, next topics, etc.) is authored statically in the frontend
- * — see src/data/topic-details*.ts — and is NOT stored in InsForge. InsForge
+ * — see src/data/topic-details*.ts — and is NOT stored in Supabase. Supabase
  * remains the source of truth only for progress: status, dates, notes, and
  * per-user checklist completion. mapTopic merges the two: static content as
  * the base, live DB row for everything progress-related.

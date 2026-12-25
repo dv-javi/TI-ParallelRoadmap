@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, BookOpenCheck, FlaskConical, Target, LoaderCircle, Terminal } from 'lucide-react'
-import { FaApple, FaDiscord, FaGoogle } from 'react-icons/fa'
+import { FaDiscord, FaGoogle } from 'react-icons/fa'
 import { GuestGuard, useAuth } from '@/lib/auth'
 import { ROADMAP_META } from '@/data/roadmap-meta'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -19,7 +19,7 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
 
 export function Login() {
   const { t } = useLocale()
-  const { signInWithGoogle, signInWithApple, signInWithDiscord, isLoading, authError } = useAuth()
+  const { signInWithGoogle, signInWithDiscord, isLoading, authError } = useAuth()
   const [searchParams] = useSearchParams()
   const [actionError, setActionError] = useState<string | null>(null)
   const [pendingProvider, setPendingProvider] = useState<string | null>(null)
@@ -28,7 +28,6 @@ export function Login() {
 
   const providers = [
     { name: 'Google', icon: FaGoogle, signIn: signInWithGoogle },
-    { name: 'Apple', icon: FaApple, signIn: signInWithApple },
     { name: 'Discord', icon: FaDiscord, signIn: signInWithDiscord },
   ]
   const errorCode = searchParams.get('error')

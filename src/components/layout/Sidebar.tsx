@@ -24,7 +24,7 @@ export function Sidebar() {
   const level = Math.floor(xp / 150) + 1
   const xpIntoLevel = xp % 150
   const xpForNextLevel = 150
-  const profileName = profile?.display_name ?? (user?.profile?.name as string | undefined) ?? 'Your profile'
+  const profileName = profile?.display_name ?? (user?.user_metadata?.name as string | undefined) ?? 'Your profile'
 
   const closeMobileNav = () => setMobileNavOpen(false)
 

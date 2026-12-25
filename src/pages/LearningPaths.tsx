@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { useTopics } from '@/lib/data-hooks'
 import { useAuth } from '@/lib/auth'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { useQuery } from '@tanstack/react-query'
 import { CERTIFICATION_PREPARATION, CURRICULUM_MODULES, CURRICULUM_PATHS, CURRICULUM_RESOURCES, PROFICIENCY_LEVELS, getModuleProgress, getPathProgress, nextPathTopic, recommendPath } from '@/data/curriculum'
 import { PageLoader } from '@/components/shared/PageLoader'
@@ -23,7 +23,7 @@ export function LearningPaths() {
     queryKey: ['placement-learning-path', user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await insforge.database.from('placement_assessments')
+      const { data, error } = await supabase.from('placement_assessments')
         .select('recommended_level, goal, domain_scores').eq('user_id', user!.id)
         .order('created_at', { ascending: false }).limit(1)
       if (error) throw new Error(error.message)

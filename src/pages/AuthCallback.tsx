@@ -1,46 +1,16 @@
-/**
- * /auth/callback — used in local development only.
- *
- * Production OAuth completes on `/api/auth/callback`, which sets first-party
- * session cookies before redirecting to `/`.
- */
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
-import { useServerAuthRoutes } from '@/lib/insforge'
 import { Terminal } from 'lucide-react'
 import { useLocale } from '@/lib/locale'
 
 export function AuthCallback() {
   const { t } = useLocale()
-  const { refreshUser, isAuthenticated, isLoading } = useAuth()
+  const { isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
-    if (useServerAuthRoutes) {
-      navigate('/', { replace: true })
-      return
-    }
-
-    let cancelled = false
-
-    async function completeSignIn() {
-      await refreshUser()
-      if (cancelled) return
-      navigate('/', { replace: true })
-    }
-
-    void completeSignIn()
-
-    return () => {
-      cancelled = true
-    }
-  }, [refreshUser, navigate])
-
-  useEffect(() => {
-    if (!useServerAuthRoutes && !isLoading && !isAuthenticated) {
-      navigate('/login?error=exchange_failed', { replace: true })
-    }
+    if (!isLoading) navigate(isAuthenticated ? '/' : '/login?error=exchange_failed', { replace: true })
   }, [isLoading, isAuthenticated, navigate])
 
   return (

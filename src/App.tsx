@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { AuthGuard, useAuth } from '@/lib/auth'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { useFirstRunSeeder } from '@/lib/first-run-seeder'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageLoader } from '@/components/shared/PageLoader'
@@ -30,7 +30,7 @@ function RouteFallback() {
   return <PageLoader label="Loading page…" />
 }
 
-/** Authenticated shell — seeds InsForge on first login then renders the app. */
+/** Authenticated shell — seeds Supabase on first login then renders the app. */
 function AuthenticatedApp() {
   const { isReady, error, retry } = useFirstRunSeeder()
   const { t } = useLocale()
@@ -56,7 +56,7 @@ function PlacementGate() {
     queryKey: ['placement-assessment', user?.id],
     enabled: !!user && location.pathname === '/onboarding',
     queryFn: async () => {
-      const { data, error } = await insforge.database.from('placement_assessments').select('id')
+      const { data, error } = await supabase.from('placement_assessments').select('id')
         .eq('user_id', user!.id).limit(1)
       if (error) throw new Error(error.message)
       return data?.[0] ?? null

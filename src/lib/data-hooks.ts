@@ -1,7 +1,7 @@
 /**
- * InsForge data hooks — the single source of truth for all application data.
+ * Supabase data hooks — the single source of truth for all application data.
  *
- * All server state lives in InsForge (PostgreSQL + RLS). React Query caches
+ * All server state lives in Supabase (PostgreSQL + RLS). React Query caches
  * responses locally for performance; Zustand is NOT used for business data.
  *
  * Pattern:
@@ -16,7 +16,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import {
   mapTopic,
@@ -74,13 +74,13 @@ export function useUserProfile() {
     staleTime: 50 * 60 * 1000,
     refetchInterval: 50 * 60 * 1000,
     queryFn: async (): Promise<UserProfile | null> => {
-      const { data, error } = await insforge.database.from('user_profiles')
+      const { data, error } = await supabase.from('user_profiles')
         .select('id,display_name,avatar_url,avatar_key,accent_color').eq('id', userId).maybeSingle()
       if (error) throw new Error(error.message)
       if (!data) return null
       const profile = data as UserProfile
       if (!profile.avatar_key) return { ...profile, avatar_display_url: profile.avatar_url }
-      const signed = await insforge.storage.from('profile-avatars').createSignedUrl(profile.avatar_key, 3600)
+      const signed = await supabase.storage.from('profile-avatars').createSignedUrl(profile.avatar_key, 3600)
       if (signed.error) throw new Error(signed.error.message)
       return { ...profile, avatar_display_url: signed.data?.signedUrl ?? null }
     },
@@ -110,7 +110,7 @@ export function useTopics() {
     enabled: !!userId,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('topics')
         .select()
         .eq('user_id', userId)
@@ -128,7 +128,7 @@ export function useTopic(id: string) {
     enabled: !!userId && !!id,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('topics')
         .select()
         .eq('user_id', userId)
@@ -151,14 +151,14 @@ export function useSetTopicStatus() {
       }
       if (status === 'in-progress') {
         // Set started_at only when transitioning for the first time
-        const { data } = await insforge.database
+        const { data } = await supabase
           .from('topics').select('started_at').eq('id', id).eq('user_id', userId).maybeSingle()
         if (!( data as any)?.started_at) updates.started_at = todayISO()
       }
       if (status === 'completed') {
         updates.completed_at = todayISO()
         // Log XP and activity
-        await insforge.database.rpc('log_xp', {
+        await supabase.rpc('log_xp', {
           p_user_id:   userId,
           p_xp:        20,
           p_reason:    'topic_completed',
@@ -169,7 +169,7 @@ export function useSetTopicStatus() {
         updates.completed_at = null
       }
 
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('topics').update(updates).eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
     },
@@ -186,7 +186,7 @@ export function useUpdateTopicNotes() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, notes }: { id: string; notes: string }) => {
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('topics')
         .update({ notes, updated_at: new Date().toISOString() })
         .eq('id', id)
@@ -206,7 +206,7 @@ export function useToggleChecklistItem() {
   return useMutation({
     mutationFn: async ({ topicId, itemId, done }: { topicId: string; itemId: string; done: boolean }) => {
       // Fetch current checklist, toggle the item, write back
-      const { data, error: fetchErr } = await insforge.database
+      const { data, error: fetchErr } = await supabase
         .from('topics').select('checklist').eq('id', topicId).eq('user_id', userId).maybeSingle()
       if (fetchErr) throw new Error(fetchErr.message)
       const checklist = ((data as any)?.checklist ?? []) as Array<{ id: string; done: boolean; [k: string]: unknown }>
@@ -214,14 +214,14 @@ export function useToggleChecklistItem() {
       const updated = found
         ? checklist.map((c) => (c.id === itemId ? { ...c, done } : c))
         : [...checklist, { id: itemId, done }]
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('topics')
         .update({ checklist: updated, updated_at: new Date().toISOString() })
         .eq('id', topicId)
         .eq('user_id', userId)
       if (error) throw new Error(error.message)
       // Log activity
-      await insforge.database.rpc('upsert_activity_log', { p_user_id: userId })
+      await supabase.rpc('upsert_activity_log', { p_user_id: userId })
     },
     onSuccess: (_d, { topicId }) => {
       qc.invalidateQueries({ queryKey: qk.topic(userId, topicId) })
@@ -239,7 +239,7 @@ export function useLabs() {
     enabled: !!userId,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('labs').select().eq('user_id', userId).order('created_at', { ascending: true })
       if (error) throw new Error(error.message)
       return (data ?? []).map((row) => mapLab(row as Record<string, unknown>))
@@ -252,7 +252,7 @@ export function useAddLab() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (lab: Omit<Lab, 'id'>) => {
-      const { error } = await insforge.database.from('labs').insert([{
+      const { error } = await supabase.from('labs').insert([{
         ...toLabRow({ ...lab, status: lab.status }),
         id: `lab-${uid()}`,
         user_id: userId,
@@ -268,7 +268,7 @@ export function useUpdateLab() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, ...patch }: Partial<Lab> & { id: string }) => {
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('labs').update({ ...toLabRow(patch), updated_at: new Date().toISOString() })
         .eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
@@ -282,7 +282,7 @@ export function useDeleteLab() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('labs').delete().eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
     },
@@ -298,9 +298,9 @@ export function useSetLabStatus() {
       const updates: Record<string, unknown> = { status, updated_at: new Date().toISOString() }
       if (status === 'completed') {
         updates.completed_at = todayISO()
-        await insforge.database.rpc('log_xp', { p_user_id: userId, p_xp: 35, p_reason: 'lab_completed', p_entity_id: id })
+        await supabase.rpc('log_xp', { p_user_id: userId, p_xp: 35, p_reason: 'lab_completed', p_entity_id: id })
       }
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('labs').update(updates).eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
     },
@@ -320,7 +320,7 @@ export function useProjects() {
     enabled: !!userId,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('projects').select().eq('user_id', userId).order('created_at', { ascending: true })
       if (error) throw new Error(error.message)
       return (data ?? []).map((row) => mapProject(row as Record<string, unknown>))
@@ -333,7 +333,7 @@ export function useAddProject() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (project: Omit<Project, 'id'>) => {
-      const { error } = await insforge.database.from('projects').insert([{
+      const { error } = await supabase.from('projects').insert([{
         ...toProjectRow({ ...project, status: project.status }),
         id: `proj-${uid()}`,
         user_id: userId,
@@ -349,7 +349,7 @@ export function useUpdateProject() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, ...patch }: Partial<Project> & { id: string }) => {
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('projects').update({ ...toProjectRow(patch), updated_at: new Date().toISOString() })
         .eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
@@ -363,7 +363,7 @@ export function useDeleteProject() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('projects').delete().eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
     },
@@ -378,9 +378,9 @@ export function useSetProjectStatus() {
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
       const updates: Record<string, unknown> = { status, updated_at: new Date().toISOString() }
       if (status === 'completed') {
-        await insforge.database.rpc('log_xp', { p_user_id: userId, p_xp: 80, p_reason: 'project_completed', p_entity_id: id })
+        await supabase.rpc('log_xp', { p_user_id: userId, p_xp: 80, p_reason: 'project_completed', p_entity_id: id })
       }
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('projects').update(updates).eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
     },
@@ -400,7 +400,7 @@ export function useCertifications() {
     enabled: !!userId,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('certifications').select().eq('user_id', userId)
         .order('created_at', { ascending: true })
       if (error) throw new Error(error.message)
@@ -415,9 +415,9 @@ export function useUpdateCertification() {
   return useMutation({
     mutationFn: async ({ id, ...patch }: Partial<Certification> & { id: string }) => {
       if (patch.status === 'passed') {
-        await insforge.database.rpc('log_xp', { p_user_id: userId, p_xp: 250, p_reason: 'cert_passed', p_entity_id: id })
+        await supabase.rpc('log_xp', { p_user_id: userId, p_xp: 250, p_reason: 'cert_passed', p_entity_id: id })
       }
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('certifications').update({ ...toCertificationRow(patch), updated_at: new Date().toISOString() })
         .eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
@@ -438,7 +438,7 @@ export function useNotes() {
     enabled: !!userId,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('notes').select().eq('user_id', userId).order('pinned', { ascending: false })
         .order('updated_at', { ascending: false })
       if (error) throw new Error(error.message)
@@ -453,7 +453,7 @@ export function useAddNote() {
   return useMutation({
     mutationFn: async (note: Omit<Note, 'id' | 'createdAt' | 'updatedAt'>) => {
       const now = new Date().toISOString()
-      const { error } = await insforge.database.from('notes').insert([{
+      const { error } = await supabase.from('notes').insert([{
         id: `note-${uid()}`, user_id: userId,
         title: note.title, content: note.content,
         tags: note.tags, pinned: note.pinned,
@@ -475,7 +475,7 @@ export function useUpdateNote() {
       if (patch.content !== undefined) dbPatch.content = patch.content
       if (patch.tags !== undefined) dbPatch.tags = patch.tags
       if (patch.pinned !== undefined) dbPatch.pinned = patch.pinned
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('notes').update(dbPatch)
         .eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
@@ -489,7 +489,7 @@ export function useDeleteNote() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('notes').delete().eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
     },
@@ -506,7 +506,7 @@ export function useResources() {
     enabled: !!userId,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('resources').select().eq('user_id', userId).order('category')
       if (error) throw new Error(error.message)
       return (data ?? []).map((row) => mapResource(row as Record<string, unknown>))
@@ -519,7 +519,7 @@ export function useUpdateResource() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, ...patch }: Partial<ResourceItem> & { id: string }) => {
-      const { error } = await insforge.database
+      const { error } = await supabase
         .from('resources').update({ ...toResourceRow(patch), updated_at: new Date().toISOString() })
         .eq('id', id).eq('user_id', userId)
       if (error) throw new Error(error.message)
@@ -537,7 +537,7 @@ export function usePomodoroSessions() {
     enabled: !!userId,
     staleTime: 10_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('pomodoro_sessions').select().eq('user_id', userId)
         .order('created_at', { ascending: false })
       if (error) throw new Error(error.message)
@@ -551,13 +551,13 @@ export function useLogPomodoroSession() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ durationMinutes, topicId }: { durationMinutes: number; topicId: string | null }) => {
-      const { error } = await insforge.database.from('pomodoro_sessions').insert([{
+      const { error } = await supabase.from('pomodoro_sessions').insert([{
         id: uid(), user_id: userId, date: todayISO(),
         duration_minutes: durationMinutes, topic_id: topicId,
       }]).select()
       if (error) throw new Error(error.message)
       // Award XP: 1 per completed 25-min session
-      await insforge.database.rpc('log_xp', {
+      await supabase.rpc('log_xp', {
         p_user_id: userId, p_xp: 1, p_reason: 'pomodoro', p_entity_id: null,
       })
     },
@@ -577,7 +577,7 @@ export function useUserStats() {
     enabled: !!userId,
     staleTime: 15_000,
     queryFn: async () => {
-      const { data, error } = await insforge.database.rpc('get_user_stats', { p_user_id: userId })
+      const { data, error } = await supabase.rpc('get_user_stats', { p_user_id: userId })
       if (error) throw new Error(error.message)
       return data as {
         topics_completed: number; topics_total: number

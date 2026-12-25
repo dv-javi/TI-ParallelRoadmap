@@ -2,7 +2,7 @@
  * UI-only Zustand store — NOT a source of truth for application data.
  *
  * Source of truth:
- *   • InsForge (PostgreSQL + RLS) — all business entities via React Query
+ *   • Supabase (PostgreSQL + RLS) — all business entities via React Query
  *   • React Context (`lib/auth.tsx`) — authenticated session
  *
  * This store is limited to browser-local UI preferences:

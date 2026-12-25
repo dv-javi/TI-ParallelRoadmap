@@ -1,22 +1,10 @@
 # AGENTS.md
 
-<!-- INSFORGE:START -->
-## InsForge backend
+## Supabase backend
 
-This project uses [InsForge](https://insforge.dev): an all-in-one, open-source Postgres-based backend (BaaS) that gives this app a database, authentication, file storage, edge functions, realtime, an AI model gateway, and payments through one platform.
+Cyber TI RoadMap uses Supabase project `qjaxfdvoopfpfxbuarpr` for Postgres, authentication and avatar storage.
 
-- **Project:** **Cyber TI RoadMap** (API base `https://wygu4dh3.us-east.insforge.app`)
-- **Skills:** these InsForge skills are installed for supported coding agents. Reach for them before implementing any InsForge feature instead of guessing the API:
-  - `insforge`: app code with the `@insforge/sdk` client (database CRUD, auth, storage, edge functions, realtime, AI, email, and Stripe payments).
-  - `insforge-cli`: backend and infrastructure via the `insforge` CLI (projects, SQL, migrations, RLS policies, storage buckets, functions, secrets, payment setup, schedules, deploys).
-  - `insforge-debug`: diagnosing failures (SDK/HTTP errors, RLS denials, auth and OAuth issues) and running security or performance audits.
-  - `insforge-integrations`: wiring external auth providers (Clerk, Auth0, WorkOS, Better Auth, etc.) for JWT-based RLS, or the OKX x402 payment facilitator.
-  - `find-skills`: discovering additional skills on demand.
-- **Credentials:** app code reads keys from `.env.local`; the CLI reads `.insforge/project.json`. Never hardcode or commit keys.
-
-Key patterns:
-
-- Database inserts take an array: `insert([{ ... }])`.
-- Reference users with `auth.users(id)`; use `auth.uid()` in RLS policies.
-- For storage uploads, persist both the returned `url` and `key`.
-<!-- INSFORGE:END -->
+- Use the client in `src/lib/supabase.ts` for user-scoped queries. Keep RLS enabled.
+- Put database changes in `supabase/migrations/`. The top-level `migrations/` directory is historical.
+- Read the URL and publishable key from the two `NEXT_PUBLIC_SUPABASE_*` variables in `.env`. Keep `SUPABASE_DB_PASSWORD` private and out of Git.
+- Store the object path for private avatars and create a signed URL when displaying them.

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /login
 Disallow: /
 
-Sitemap: https://tirroadmap.vercel.app/sitemap.xml
+Sitemap: https://ti-roadmap.pages.dev/sitemap.xml

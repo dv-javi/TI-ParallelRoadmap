@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { Download, Upload, RotateCcw, CheckCircle2, AlertTriangle, Database, Info, Shield, Keyboard, LogOut } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/lib/auth'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { useUserStats, useTopics, useLabs, useProjects, useCertifications, useNotes, useResources, usePomodoroSessions } from '@/lib/data-hooks'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -78,21 +78,21 @@ export function Settings() {
         const parsed = JSON.parse(ev.target?.result as string)
         if (!parsed?.topics) { show('Invalid backup file.', false); return }
 
-        // Upsert each entity back into InsForge
+        // Upsert each entity back into Supabase
         const now = new Date().toISOString()
         if (parsed.topics?.length) {
           const rows = parsed.topics.map((t: Record<string, unknown>) => toTopicDbRow(t, userId, now))
           for (let i = 0; i < rows.length; i += 20)
-            await insforge.database.from('topics').upsert(rows.slice(i, i + 20))
+            await supabase.from('topics').upsert(rows.slice(i, i + 20))
         }
         if (parsed.labs?.length)
-          await insforge.database.from('labs').upsert(parsed.labs.map((l: Record<string, unknown>) => toLabDbRow(l, userId, now)))
+          await supabase.from('labs').upsert(parsed.labs.map((l: Record<string, unknown>) => toLabDbRow(l, userId, now)))
         if (parsed.projects?.length)
-          await insforge.database.from('projects').upsert(parsed.projects.map((p: Record<string, unknown>) => toProjectDbRow(p, userId, now)))
+          await supabase.from('projects').upsert(parsed.projects.map((p: Record<string, unknown>) => toProjectDbRow(p, userId, now)))
         if (parsed.certifications?.length)
-          await insforge.database.from('certifications').upsert(parsed.certifications.map((c: Record<string, unknown>) => toCertDbRow(c, userId, now)))
+          await supabase.from('certifications').upsert(parsed.certifications.map((c: Record<string, unknown>) => toCertDbRow(c, userId, now)))
         if (parsed.notes?.length)
-          await insforge.database.from('notes').upsert(parsed.notes.map((n: Record<string, unknown>) => toNoteDbRow(n, userId, now)))
+          await supabase.from('notes').upsert(parsed.notes.map((n: Record<string, unknown>) => toNoteDbRow(n, userId, now)))
 
         await qc.invalidateQueries()
         show('Data imported successfully!')
@@ -110,7 +110,7 @@ export function Settings() {
     const now = new Date().toISOString()
 
     for (const topic of topics) {
-      await insforge.database.from('topics').update({
+      await supabase.from('topics').update({
         status: 'not-started',
         started_at: null,
         completed_at: null,
@@ -120,16 +120,16 @@ export function Settings() {
       }).eq('id', topic.id).eq('user_id', userId)
     }
 
-    await insforge.database.from('labs').update({ status: 'not-started', completed_at: null, notes: '', updated_at: now }).eq('user_id', userId)
-    await insforge.database.from('projects').update({ status: 'not-started', notes: '', updated_at: now }).eq('user_id', userId)
-    await insforge.database.from('certifications').update({ status: 'not-started', progress: 0, notes: '', updated_at: now }).eq('user_id', userId)
-    await insforge.database.from('resources').update({ favorited: false, completed: false, notes: '', updated_at: now }).eq('user_id', userId)
+    await supabase.from('labs').update({ status: 'not-started', completed_at: null, notes: '', updated_at: now }).eq('user_id', userId)
+    await supabase.from('projects').update({ status: 'not-started', notes: '', updated_at: now }).eq('user_id', userId)
+    await supabase.from('certifications').update({ status: 'not-started', progress: 0, notes: '', updated_at: now }).eq('user_id', userId)
+    await supabase.from('resources').update({ favorited: false, completed: false, notes: '', updated_at: now }).eq('user_id', userId)
 
-    await insforge.database.from('notes').delete().eq('user_id', userId)
-    await insforge.database.from('pomodoro_sessions').delete().eq('user_id', userId)
-    await insforge.database.from('activity_log').delete().eq('user_id', userId)
-    await insforge.database.from('xp_log').delete().eq('user_id', userId)
-    await insforge.database.from('achievements').delete().eq('user_id', userId)
+    await supabase.from('notes').delete().eq('user_id', userId)
+    await supabase.from('pomodoro_sessions').delete().eq('user_id', userId)
+    await supabase.from('activity_log').delete().eq('user_id', userId)
+    await supabase.from('xp_log').delete().eq('user_id', userId)
+    await supabase.from('achievements').delete().eq('user_id', userId)
 
     await qc.invalidateQueries()
     setResetOpen(false)
@@ -155,7 +155,7 @@ export function Settings() {
 
       {/* Data summary */}
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-1.5"><Database size={14} />{t("Data Summary (")}InsForge)</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-1.5"><Database size={14} />{t("Data Summary (")}Supabase)</CardTitle></CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
@@ -174,7 +174,7 @@ export function Settings() {
             ))}
           </div>
           <p className="mt-3 text-xs text-text-muted">
-            {t("All data stored in")} <span className="font-mono-tabular font-medium text-text-secondary">InsForge PostgreSQL</span> {t("with row-level security. Each row is scoped to your user ID")} <code className="text-[10px]">{userId.slice(0, 16)}…</code>
+            {t("All data stored in")} <span className="font-mono-tabular font-medium text-text-secondary">Supabase PostgreSQL</span> {t("with row-level security. Each row is scoped to your user ID")} <code className="text-[10px]">{userId.slice(0, 16)}…</code>
           </p>
         </CardContent>
       </Card>
@@ -239,9 +239,9 @@ export function Settings() {
         <CardHeader><CardTitle className="flex items-center gap-1.5"><Info size={14} />{t("About")}</CardTitle></CardHeader>
         <CardContent className="space-y-1 text-xs text-text-muted">
           <p><span className="font-medium text-text-secondary">{t("Application:")}</span> {ROADMAP_META.title}</p>
-          <p><span className="font-medium text-text-secondary">{t("Version:")}</span> 3.0.0 — InsForge Edition</p>
-          <p><span className="font-medium text-text-secondary">{t("Backend:")}</span> InsForge SDK v1.4.3</p>
-          <p><span className="font-medium text-text-secondary">{t("Stack:")}</span> React 19 · TypeScript · Vite · Tailwind CSS v4 · InsForge · React Query</p>
+          <p><span className="font-medium text-text-secondary">{t("Version:")}</span> 3.0.0 — Supabase Edition</p>
+          <p><span className="font-medium text-text-secondary">{t("Backend:")}</span> Supabase JS</p>
+          <p><span className="font-medium text-text-secondary">{t("Stack:")}</span> React 19 · TypeScript · Vite · Tailwind CSS v4 · Supabase · React Query</p>
         </CardContent>
       </Card>
 

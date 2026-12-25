@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { BookOpenCheck, Flame, Medal, RefreshCw, Trophy, Users, Zap } from 'lucide-react'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { levelFromXP } from '@/lib/stats'
 import { Progress } from '@/components/ui/progress'
@@ -27,7 +27,7 @@ export function Leaderboard() {
     staleTime: 60_000,
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
-      const { data, error } = await insforge.database.rpc('get_public_leaderboard', { p_limit: 100, p_offset: pageParam })
+      const { data, error } = await supabase.rpc('get_public_leaderboard', { p_limit: 100, p_offset: pageParam })
       if (error) throw new Error(error.message)
       return (data ?? []) as Player[]
     },

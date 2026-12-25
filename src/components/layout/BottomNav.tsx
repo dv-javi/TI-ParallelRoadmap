@@ -23,7 +23,7 @@ export function BottomNav() {
   const { t } = useLocale()
   const { user, signOut } = useAuth()
   const { data: userProfile } = useUserProfile()
-  const profileName = userProfile?.display_name ?? (user?.profile?.name as string | undefined) ?? 'Javi'
+  const profileName = userProfile?.display_name ?? (user?.user_metadata?.name as string | undefined) ?? 'Javi'
 
   useEffect(() => {
     if (!profileOpen) return

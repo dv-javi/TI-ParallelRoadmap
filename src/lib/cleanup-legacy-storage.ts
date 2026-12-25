@@ -1,7 +1,7 @@
 /**
- * Removes legacy localStorage keys from the pre-InsForge era.
+ * Removes legacy localStorage keys from the local-only version.
  *
- * Business data (topics, labs, progress…) must live in InsForge only.
+ * Business data (topics, labs, progress…) must live in Supabase only.
  * The only key we intentionally keep is `it-roadmap-ui` (sidebar UI prefs).
  */
 const LEGACY_STORAGE_KEYS = [

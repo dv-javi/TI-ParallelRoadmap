@@ -4,7 +4,7 @@ import type { Topic } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useLocale } from '@/lib/locale'
-import { insforge } from '@/lib/insforge'
+import { supabase } from '@/lib/supabase'
 
 type Question = { question: string; options: string[]; correctIndex: number; explanation: string }
 
@@ -30,7 +30,7 @@ export function PracticeAssessment({ topic, onPass }: { topic: Topic; onPass: ()
     setLoading(true)
     setError('')
     try {
-      const { data, error: queryError } = await insforge.database
+      const { data, error: queryError } = await supabase
         .from('lesson_assessment_banks')
         .select('questions')
         .eq('topic_id', topic.id)

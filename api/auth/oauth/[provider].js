@@ -1,50 +1,24 @@
-import { createAuthActions } from '@insforge/sdk/ssr'
-import { getAppUrl, getAuthEnv } from '../../_lib/env.js'
-import { createRequestCookies, createResponseCookies, setPkceVerifierCookie } from '../../_lib/cookies.js'
+import { getAppUrl } from '../../_lib/env.js'
+import { serverClient } from '../../_lib/supabase.js'
 
-const BUILTIN_PROVIDERS = new Set(['google', 'github', 'apple', 'microsoft', 'discord', 'linkedin'])
+const providers = new Set(['google', 'apple', 'discord'])
 
 async function handler(request) {
-  if (request.method !== 'GET') {
-    return new Response('Method Not Allowed', { status: 405 })
-  }
-
-  const url = new URL(request.url)
-  const segments = url.pathname.split('/').filter(Boolean)
-  const provider = segments[segments.length - 1]?.toLowerCase()
-
-  if (!provider || !BUILTIN_PROVIDERS.has(provider)) {
-    return Response.redirect(`${getAppUrl(request)}/login?error=invalid_provider`, 302)
-  }
-
+  if (request.method !== 'GET') return new Response(null, { status: 405 })
   const appUrl = getAppUrl(request)
+  const provider = new URL(request.url).pathname.split('/').pop()
+  if (!providers.has(provider)) return Response.redirect(appUrl + '/login?error=invalid_provider', 302)
   const headers = new Headers()
-  const requestCookies = createRequestCookies(request)
-  const responseCookies = createResponseCookies(headers)
-
-  const auth = createAuthActions({
-    ...getAuthEnv(),
-    requestCookies,
-    responseCookies,
+  const { data, error } = await serverClient(request, headers).auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo: appUrl + '/api/auth/callback',
+      skipBrowserRedirect: true,
+      queryParams: provider === 'google' ? { prompt: 'select_account' } : undefined,
+    },
   })
-
-  const additionalParams = provider === 'google' ? { prompt: 'select_account' } : undefined
-
-  const { data, error } = await auth.signInWithOAuth(provider, {
-    redirectTo: `${appUrl}/api/auth/callback`,
-    skipBrowserRedirect: true,
-    ...(additionalParams ? { additionalParams } : {}),
-  })
-
-  if (error || !data.url || !data.codeVerifier) {
-    const reason = error?.error ?? 'oauth_init_failed'
-    return Response.redirect(`${appUrl}/login?error=${encodeURIComponent(reason)}`, 302)
-  }
-
-  setPkceVerifierCookie(headers, data.codeVerifier)
-  headers.set('Location', data.url)
+  headers.set('Location', error || !data.url ? appUrl + '/login?error=oauth_init_failed' : data.url)
   return new Response(null, { status: 302, headers })
 }
 
-// Web Request/Response handler (a plain default function gets the legacy Node req/res).
 export default { fetch: handler }
